@@ -83,22 +83,9 @@ demo-probe:
     as: 04-IN-Biber
   - material: confidential/BYOD-Exam-Env
     as: 99-BYOD-Pruefungsumgebung
+  - material: confidential/Turtle-Mock-Exam-2026
+    as: 100-Probelauf-Programmierprobe
 30Gh:
-  - material: Onboarding-2026
-    as: 01-Onboarding
-  - material: Erste-Hilfe
-    as: 02-Erste-Hilfe
-  - material: Programmieren-2026
-    as: 03-Programmieren
-  - material: BYOD-Basics-2026
-    as: 03-BYOD-Basics
-    ignore: 
-      - index-fms.mdx
-  - material: IN-Biber/2026
-    as: 04-IN-Biber
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
-30Gm:
   - material: Onboarding-2026
     as: 01-Onboarding
   - material: Erste-Hilfe
@@ -115,6 +102,21 @@ demo-probe:
     as: 99-BYOD-Pruefungsumgebung
   - material: confidential/Turtle-Mock-Exam-2026
     as: 100-Probelauf-Programmierprobe
+30Gm:
+  - material: Onboarding-2026
+    as: 01-Onboarding
+  - material: Erste-Hilfe
+    as: 02-Erste-Hilfe
+  - material: Programmieren-2026
+    as: 03-Programmieren
+  - material: BYOD-Basics-2026
+    as: 03-BYOD-Basics
+    ignore: 
+      - index-fms.mdx
+  - material: IN-Biber/2026
+    as: 04-IN-Biber
+  - material: confidential/BYOD-Exam-Env
+    as: 99-BYOD-Pruefungsumgebung
 30Gw:
   - material: Onboarding-2026
     as: 01-Onboarding
@@ -130,6 +132,8 @@ demo-probe:
     as: 04-IN-Biber
   - material: confidential/BYOD-Exam-Env
     as: 99-BYOD-Pruefungsumgebung
+  - material: confidential/Turtle-Mock-Exam-2026
+    as: 100-Probelauf-Programmierprobe
 30mT:
   - material: Onboarding-2026
     as: 01-Onboarding
@@ -145,3 +149,5 @@ demo-probe:
     as: 04-IN-Biber
   - material: confidential/BYOD-Exam-Env
     as: 99-BYOD-Pruefungsumgebung
+  - material: confidential/Turtle-Mock-Exam-2026
+    as: 100-Probelauf-Programmierprobe
