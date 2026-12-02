@@ -1,0 +1,42 @@
+---
+page_id: df61d277-b2d6-47ca-b8f3-64c0a8605749
+draft: true
+---
+
+import AdventOfCode, { Star } from '../components/AdventOfCode';
+
+# Mini Advent of Code
+Die Rätsel des echten Advent of Code werden schon nach wenigen Tagen ziemlich anspruchsvoll. Zudem braucht es dafür einige davon noch weitere Konzepte, die wir bisher noch nicht angeschaut haben. Deshalb gibt es hier einen **Mini Advent of Code**: Rätsel im gleichen Stil, die Sie mit Listen, Schleifen, Verzweigungen und Funktionen lösen können, direkt hier auf Classrooms.
+
+<AdventOfCode title="Chaos in der Weihnachtswerkstatt">
+Es ist Anfang Dezember, und in der Weihnachtswerkstatt am Nordpol herrscht *Chaos*. Über Nacht ist das gesamte Computersystem der Elfen abgestürzt. Auf der Tafel neben dem Schmelzofen steht: «0 Tage seit dem letzten Runtime Error». Der Weihnachtsmann rauft sich die Haare.
+
+Die Elfen konnten zum Glück alle Daten retten. Aber niemand weiss mehr, wie man sie auswertet. Ohne diese Auswertungen wird an Weihnachten kein einziges Geschenk ausgeliefert!
+
+Helfen Sie den Elfen, indem Sie ihre Rätsel lösen. Für jeden gelösten Teil gibt es einen Stern <Star />.
+</AdventOfCode>
+
+## So funktionieren die Rätsel
+- **Zwei Teile:** Jedes Rätsel hat zwei Teile. Teil 2 baut auf Teil 1 auf. Oft können Sie Ihren Code aus Teil 1 kopieren und anpassen.
+- **Beispiel:** In jedem Rätsel gibt es ein kleines Beispiel mit bekannter Lösung. Testen Sie Ihr Programm **immer zuerst mit dem Beispiel**.
+- **Rätsel-Input:** Danach lassen Sie Ihr Programm mit dem richtigen Rätsel-Input laufen. Dieser ist so lang, dass Sie ihn nicht mehr von Hand auswerten können.
+- **Antwort:** Das Ergebnis Ihres Programms tragen Sie ins Antwortfeld ein. Ist es richtig, haben Sie den Stern verdient.
+
+:::tip[Vorgehen]
+<Steps>
+1. Lesen Sie die Geschichte und rechnen Sie das Beispiel von Hand nach.
+2. Überlegen Sie, welche Schritte es braucht: Muss ich eine Liste durchlaufen? Brauche ich eine Variable, in der ich etwas zähle oder zusammenzähle? Hilft mir eine Funktion?
+3. Schreiben Sie Ihr Programm und testen Sie es mit dem Beispiel.
+4. Stimmt das Ergebnis für das Beispiel, lassen Sie Ihr Programm mit dem Rätsel-Input laufen und tragen das Ergebnis ins Antwortfeld ein.
+</Steps>
+:::
+
+:::insight[Der Rätsel-Input]
+Ab Rätsel 2 ist der Rätsel-Input zu lang, um ihn direkt im Editor anzuzeigen. Er steht deshalb im **versteckten Teil** des Editors, der vor Ihrem Code ausgeführt wird. Für Sie heisst das: Die Variablen mit dem Input (z.B. `massen`) existieren in Ihrem Programm wie von Zauberhand. Sie können sie verwenden, ohne sie selbst zu erstellen.
+
+Wenn Sie mit der Maus über den Editor fahren, erscheint oben rechts ein zusätzlicher Knopf («Pre-Code Ausklappen»). Damit können Sie den versteckten Teil aufklappen und anschauen.
+
+Wenn Sie wissen möchten, was in einer Variable steht, können Sie sie auch ausgeben, z.B. mit `print(massen)` oder `print(len(massen))`.
+
+Zum Testen mit dem Beispiel schreiben Sie die Beispiel-Liste einfach zuoberst in Ihren Code, z.B. `massen = [12, 14, 1969, 100756]`. Damit überschreiben Sie den Rätsel-Input. Löschen Sie diese Zeile wieder, sobald Ihr Programm für das Beispiel funktioniert. Dann wir automatisch der offizielle Rätsel-Input verwendet.
+:::

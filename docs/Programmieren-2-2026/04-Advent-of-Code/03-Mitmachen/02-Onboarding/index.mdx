@@ -1,0 +1,77 @@
+---
+page_id: 41e1b911-b4c5-4290-8f3a-d45c9f5cbfd3
+---
+
+# Onboarding
+Hier erfahren Sie, wie Sie sich für den Advent of Code einrichten und wie Sie ein Rätsel Schritt für Schritt angehen.
+
+:::warning[Fair bleiben]
+Der Reiz von Advent of Code liegt darin, selbst auf die Lösung zu kommen. Lassen Sie die Rätsel also nicht von einer KI lösen. Austauschen und gemeinsam knobeln ist aber ausdrücklich erwünscht!
+:::
+
+## Einrichten
+### Account erstellen
+Die Rätsel können Sie auch ohne Account lesen. Für Ihren persönlichen Rätsel-Input und um Antworten einzureichen, brauchen Sie aber einen Account.
+
+<Steps>
+1. Öffnen Sie [adventofcode.com](https://adventofcode.com) und klicken Sie oben auf **[Log In]**.
+2. Wählen Sie, mit welchem bestehenden Konto Sie sich anmelden möchten, z.B. **[GitHub]** oder **[Google]**. Ein separates Passwort für Advent of Code gibt es nicht.
+3. Bestätigen Sie die Anmeldung beim gewählten Anbieter.
+4. Unter **[Settings]** können Sie einstellen, wie Ihr Name auf Ranglisten angezeigt wird. Anonym ist völlig in Ordnung.
+</Steps>
+
+### Ordner einrichten
+Sie lösen die Rätsel in VSCode, so wie Sie es im ersten Programmierblock kennengelernt haben. Classrooms eignet sich dafür nicht, weil Sie hier keine eigenen Dateien wie Ihren persönlichen Rätsel-Input einlesen können.
+
+<Steps>
+1. Erstellen Sie auf Ihrem Laptop einen Ordner `aoc-2026`, am besten direkt in Ihrem Benutzerordner oder in `Dokumente`. Verwenden Sie **keinen Ordner in OneDrive**: Die Synchronisation kann dazu führen, dass Dateien gesperrt oder doppelt abgelegt werden.
+2. Öffnen Sie den Ordner `aoc-2026` in VSCode (**File** → **Open Folder...**).
+3. Erstellen Sie für jeden Tag einen eigenen Unterordner, z.B. `tag-01`, `tag-02` usw.
+</Steps>
+
+Nach ein paar Tagen sieht Ihr Ordner etwa so aus:
+
+```
+aoc-2026
+├── tag-01
+│   ├── beispiel.txt
+│   ├── input.txt
+│   ├── teil-1.py
+│   └── teil-2.py
+└── tag-02
+    ├── beispiel.txt
+    ├── input.txt
+    └── teil-1.py
+```
+
+## Typischer Ablauf
+<Steps>
+1. **Unterordner erstellen:** Erstellen Sie für das Rätsel des Tages einen neuen Unterordner, z.B. `tag-01`.
+2. **Geschichte lesen:** Lesen Sie die Geschichte genau durch und rechnen Sie das Beispiel von Hand nach. Die Rätsel sind auf Englisch. Bei Bedarf hilft ein Übersetzungsprogramm.
+3. **Beispiel speichern:** Erstellen Sie im Unterordner eine Datei `beispiel.txt` und kopieren Sie das Beispiel aus der Geschichte hinein.
+4. **Input speichern:** Klicken Sie unten in der Geschichte auf **get your puzzle input**. Es öffnet sich eine Seite mit Ihrem persönlichen Input als reiner Text. Markieren Sie alles ([[Ctrl]] + [[A]] bzw. [[Cmd]] + [[A]]), kopieren Sie es und fügen Sie es in eine neue Datei `input.txt` im Unterordner ein. Speichern nicht vergessen!
+5. **Python-Datei erstellen:** Erstellen Sie neben den beiden Textdateien eine Python-Datei `teil-1.py`.
+6. **Input einlesen:** Lesen Sie zuerst die Datei `beispiel.txt` ein (siehe unten) und geben Sie den Inhalt mit `print()` aus. So sehen Sie, ob das Einlesen funktioniert.
+7. **Rätsel lösen:** Schreiben Sie Ihr Programm und testen Sie es mit dem Beispiel. Erst wenn das Ergebnis für das Beispiel stimmt, wechseln Sie zu `input.txt`.
+8. **Antwort einreichen:** Tragen Sie das Ergebnis auf der Webseite ins Feld **Answer** ein. Ist es richtig, erscheint Teil 2. Dafür kopieren Sie `teil-1.py` am besten nach `teil-2.py` und passen die Kopie an.
+</Steps>
+
+## Dateien einlesen in VSCode
+In VSCode lesen Sie den Rätsel-Input genau so ein, wie Sie es in der [Vorbereitung der Beispielaufgaben](../../02-Beispielaufgaben/01-Vorbereitung/index.mdx) gelernt haben. Der einzige Unterschied: Im Dateinamen steht zusätzlich der Unterordner des Tages.
+
+```py
+with open('tag-01/beispiel.txt') as datei:
+    text = datei.read()
+
+zeilen = text.splitlines()
+print(zeilen)
+```
+
+:::warning[`FileNotFoundError`]
+Der Pfad `'tag-01/beispiel.txt'` geht vom Ordner aus, den Sie in VSCode geöffnet haben (`aoc-2026`). Erhalten Sie einen `FileNotFoundError`, prüfen Sie, ob Sie in VSCode wirklich den Ordner `aoc-2026` geöffnet haben und ob der Pfad und der Dateiname stimmen.
+:::
+
+## Wo anfangen?
+Die ersten Tage eines Jahrgangs sind meistens gut machbar, danach wird es schnell schwieriger. Wenn Sie ein Rätsel nicht schaffen, ist das völlig normal. Auch erfahrene Programmierer:innen brauchen für die späteren Tage oft Stunden.
+
+Starten Sie mit Tag 1 des aktuellen Jahres. Gute Übungsrätsel finden Sie auch im [Archiv](https://adventofcode.com/events), z.B. die ersten Tage von [2015](https://adventofcode.com/2015).

@@ -1,0 +1,308 @@
+---
+page_id: cecdee00-36cd-4cd8-9b24-5faaa2afd5f4
+---
+
+# Vorbereitung
+Für die Rätsel aus dem echten Advent of Code brauchen Sie einige Programmierkonzepte, die Sie noch nicht kennen. Die wichtigsten lernen Sie hier kennen, jeweils mit einer kurzen Übung.
+
+:::info[Keine Lernziele]
+Die Konzepte auf dieser Seite sind **keine Lernziele** und werden an der Probe nicht vorausgesetzt.
+:::
+
+## Dateien einlesen
+:::insight[Datei einlesen: `open()`]
+Der Rätsel-Input steht beim Advent of Code in einer Textdatei. Mit `open()` öffnen wir eine Datei, mit `.read()` lesen wir ihren ganzen Inhalt als einen langen String ein:
+
+```py live_pyo slim
+with open('beispiel.txt', 'w') as f:
+    f.write('L68\nL30\nR48')
+### PRE
+with open('beispiel.txt') as datei:
+    text = datei.read()
+
+print(text)
+```
+
+`with` sorgt dafür, dass die Datei nach dem eingerückten Block automatisch wieder geschlossen wird.
+
+Meistens möchten wir die Zeilen einzeln verarbeiten. `.splitlines()` zerlegt den String in eine Liste mit einem Element pro Zeile:
+
+```py live_pyo slim
+with open('beispiel.txt', 'w') as f:
+    f.write('L68\nL30\nR48')
+### PRE
+with open('beispiel.txt') as datei:
+    text = datei.read()
+
+zeilen = text.splitlines()
+print(zeilen)
+print(len(zeilen))
+```
+:::
+
+:::info[Dateien auf Classrooms]
+Auf Classrooms gibt es keine Dateien von Ihrem Computer. Die Dateien für die Übungen und Rätsel werden deshalb im versteckten Teil des Editors erstellt, bevor Ihr Code ausgeführt wird. Für Sie verhält es sich so, als ob die Datei einfach da wäre.
+:::
+
+::::aufgabe[Wunschzettel]
+<TaskState id="63b5eeb6-e894-4400-a30d-88e311ead5de" />
+In der Datei `wunschzettel.txt` steht pro Zeile ein Wunsch. Lesen Sie die Datei ein und geben Sie die Wünsche als Liste aus. Wie viele Wünsche stehen auf dem Wunschzettel?
+
+```py live_pyo id=181efa21-0d2f-4f92-ba62-91f29fdcd14d
+with open('wunschzettel.txt', 'w') as f:
+    f.write('Velo\nBuch\nLego\nSchlitten\nKopfhörer\nSkateboard\nPuzzle\nSocken\nSchokolade\nMütze\nBrettspiel\nTeleskop\nSchal\nZeichenblock')
+### PRE
+with open('wunschzettel.txt') as datei:
+    text = datei.read()
+
+# Ihr Code ab hier...
+```
+
+Anzahl Wünsche:
+
+<String id="8d95b79f-bad0-4191-a141-7f3806c5c05e" solution="14" />
+
+<Solution id="f6b30a02-f3e8-4491-91ef-cfcbe7b8d474">
+  ```py live_pyo readonly slim
+  with open('wunschzettel.txt', 'w') as f:
+      f.write('Velo\nBuch\nLego\nSchlitten\nKopfhörer\nSkateboard\nPuzzle\nSocken\nSchokolade\nMütze\nBrettspiel\nTeleskop\nSchal\nZeichenblock')
+  ### PRE
+  with open('wunschzettel.txt') as datei:
+      text = datei.read()
+
+  wuensche = text.splitlines()
+  print(wuensche)
+  print(len(wuensche))
+  ```
+</Solution>
+::::
+
+## Strings in Zahlen umwandeln
+:::insight[`int()`]
+Alles, was wir aus einer Datei einlesen, ist ein **String**, auch wenn es wie eine Zahl aussieht. `'12' + '7'` ergibt `'127'`! Mit `int()` wandeln wir einen String in eine Zahl um, so wie Sie es von `input()` kennen. Bei einer Liste müssen wir jedes Element einzeln umwandeln:
+
+```py live_py slim
+zeilen = ['12', '7', '30']
+
+zahlen = []
+for zeile in zeilen:
+    zahlen.append(int(zeile))
+
+print(zahlen)
+print(zahlen[0] + zahlen[1])
+```
+:::
+
+::::aufgabe[Geschenke zählen]
+<TaskState id="54573d1b-69aa-424e-bd31-7ce4dc399097" />
+In der Datei `geschenke.txt` steht pro Zeile, wie viele Geschenke eine Elfen-Abteilung verpackt hat. Wie viele Geschenke sind es insgesamt?
+
+```py live_pyo id=5cda1d75-47ad-4c76-aa3d-d82a420874ea
+with open('geschenke.txt', 'w') as f:
+    f.write('35\n22\n47\n38\n47\n27\n14\n29\n5\n28\n35\n22\n46\n56\n34\n49\n60\n43\n19\n40\n5\n47\n44\n14\n33')
+### PRE
+with open('geschenke.txt') as datei:
+    text = datei.read()
+
+# Ihr Code ab hier...
+```
+
+Anzahl Geschenke insgesamt:
+
+<String id="95be79e9-551d-47ed-9ccc-e962579ef817" solution="839" />
+
+<Solution id="1e329de5-4888-4719-ba2d-206768c75139">
+  ```py live_pyo readonly slim
+  with open('geschenke.txt', 'w') as f:
+      f.write('35\n22\n47\n38\n47\n27\n14\n29\n5\n28\n35\n22\n46\n56\n34\n49\n60\n43\n19\n40\n5\n47\n44\n14\n33')
+  ### PRE
+  with open('geschenke.txt') as datei:
+      text = datei.read()
+
+  total = 0
+  for zeile in text.splitlines():
+      total = total + int(zeile)
+
+  print(total)
+  ```
+</Solution>
+::::
+
+## Einzelne Zeichen und Teile eines Strings
+:::insight[Index und Slicing]
+Wie bei einer Liste können wir mit einem Index auf ein einzelnes Zeichen eines Strings zugreifen. Mit `[start:ende]` erhalten wir einen Teil davon. Das Zeichen beim Index `ende` gehört nicht mehr dazu. Lassen wir `ende` weg, geht es bis zum Schluss:
+
+```py live_py slim
+zeile = 'L68'
+richtung = zeile[0]
+schritte = int(zeile[1:])
+
+print(richtung)
+print(schritte)
+print(len(zeile))
+```
+
+Dieses sogenannte **Slicing** funktioniert übrigens auch mit Listen: `[5, 4, 6, 3][1:3]` ergibt `[4, 6]`.
+:::
+
+::::aufgabe[Der Weg zum Nordpol]
+<TaskState id="8b2bf37a-8f60-472d-8fa1-666fceb00cb6" />
+Ein Elf ist auf einem langen, geraden Weg unterwegs. In der Datei `weg.txt` steht pro Zeile eine Anweisung: `V` heisst vorwärts, `Z` heisst zurück, und die Zahl danach gibt die Anzahl Schritte an. Der Elf startet bei der Position `0`.
+
+Beispiel: Mit den Anweisungen `V12`, `Z5` und `V3` steht der Elf am Ende bei `12 - 5 + 3 = 10`.
+
+Bei welcher Position steht der Elf am Ende?
+
+```py live_pyo id=21dcdb27-9821-4ce4-afde-f5db82f306d1
+with open('weg.txt', 'w') as f:
+    f.write('V6\nV7\nV19\nV3\nZ11\nZ13\nV1\nV17\nV3\nV15\nV14\nV18\nV20\nZ6\nZ2\nZ6\nZ3\nV20\nV20\nV16\nZ13\nZ1\nZ3\nV9\nV12\nZ13\nZ10\nV9\nV11\nV12\nZ19\nZ6\nV13\nV2\nZ1\nV14\nV13\nV20\nV18\nV6')
+### PRE
+with open('weg.txt') as datei:
+    text = datei.read()
+
+# Ihr Code ab hier...
+```
+
+Position am Ende:
+
+<String id="6d202dcd-cf22-4035-91d1-c253e9ed2fd6" solution="211" />
+
+<Solution id="edeaf8fb-dbaf-41f8-becc-4b12acd3a32e">
+  ```py live_pyo readonly slim
+  with open('weg.txt', 'w') as f:
+      f.write('V6\nV7\nV19\nV3\nZ11\nZ13\nV1\nV17\nV3\nV15\nV14\nV18\nV20\nZ6\nZ2\nZ6\nZ3\nV20\nV20\nV16\nZ13\nZ1\nZ3\nV9\nV12\nZ13\nZ10\nV9\nV11\nV12\nZ19\nZ6\nV13\nV2\nZ1\nV14\nV13\nV20\nV18\nV6')
+  ### PRE
+  with open('weg.txt') as datei:
+      text = datei.read()
+
+  position = 0
+  for zeile in text.splitlines():
+      richtung = zeile[0]
+      schritte = int(zeile[1:])
+      if richtung == 'V':
+          position = position + schritte
+      else:
+          position = position - schritte
+
+  print(position)
+  ```
+</Solution>
+::::
+
+## Gitter und Karten
+:::insight[Listen von Strings als Gitter]
+Viele Rätsel enthalten eine Karte, z.B. ein Lager oder ein Labyrinth. Lesen wir sie zeilenweise ein, erhalten wir eine Liste von Strings. Mit zwei Indizes greifen wir auf ein einzelnes Feld zu: zuerst die Zeile, dann die Spalte.
+
+```py live_py slim
+karte = [
+    '..@.',
+    '.@@.',
+    '....'
+]
+
+print(karte[1])
+print(karte[1][2])
+
+for zeile in range(len(karte)):
+    for spalte in range(len(karte[zeile])):
+        if karte[zeile][spalte] == '@':
+            print(f'@ in Zeile {zeile}, Spalte {spalte}')
+```
+
+Strings kann man nicht verändern. Möchten Sie einzelne Felder ändern, wandeln Sie jede Zeile mit `list(zeile)` in eine Liste von Zeichen um. Danach geht z.B. `karte[1][2] = '.'`.
+:::
+
+:::warning[Nachbarfelder am Rand]
+Die Nachbarn eines Feldes liegen um höchstens eine Zeile und eine Spalte verschoben. Am Rand der Karte gibt es aber nicht alle Nachbarn: `karte[zeile - 1]` ist für die Zeile `0` die **letzte** Zeile, und `karte[zeile + 1]` ergibt bei der letzten Zeile einen `IndexError`. Prüfen Sie deshalb mit `if`, ob ein Nachbarfeld überhaupt innerhalb der Karte liegt, z.B. mit `0 <= z < len(karte)`.
+:::
+
+::::aufgabe[Schneeflocken]
+<TaskState id="2c615999-92f9-43c9-a146-f6aade188199" />
+In der Datei `karte.txt` ist eingezeichnet, wo auf dem Dach der Werkstatt Schneeflocken liegen (`*`).
+
+**Teil a)** Wie viele Schneeflocken liegen auf dem Dach?
+
+**Teil b)** Eine Schneeflocke ist *einsam*, wenn auf keinem ihrer acht Nachbarfelder (waagrecht, senkrecht und diagonal) eine Schneeflocke liegt. Wie viele einsame Schneeflocken gibt es?
+
+Beispiel:
+
+```
+..*..
+.*...
+....*
+```
+
+Hier liegen `3` Schneeflocken. Nur die Schneeflocke unten rechts ist einsam, die anderen beiden sind diagonal benachbart.
+
+:::tip[Tipp zu Teil b)]
+Mit zwei Schleifen über die Verschiebungen `[-1, 0, 1]` besuchen Sie alle Nachbarn eines Feldes. Die Verschiebung `0`, `0` ist das Feld selbst und zählt nicht.
+:::
+
+```py live_pyo id=3e6cc0e8-4c75-4165-aaf9-c53202256d33
+with open('karte.txt', 'w') as f:
+    f.write('*.*.*....**...*..**....*.*....\n.....*......****........*.*...\n....*.....****..*....*..**....\n.**...*..**..**...**..**.**.*.\n...*..*.*...*................*\n...***.*...*...*.......*.*....\n......*.....**.*.*..*...**.*..\n...**.*.......*....*....**..*.\n.**...*.....**......*.*....*..\n...*.........*.*.....*.*....*.\n*..........*........**..*.*.*.\n...*......................*...')
+### PRE
+with open('karte.txt') as datei:
+    text = datei.read()
+karte = text.splitlines()
+
+# Ihr Code ab hier...
+```
+
+Anzahl Schneeflocken:
+
+<String id="350b65da-c808-4e33-bae6-2bddd838a85e" solution="93" />
+
+Anzahl einsame Schneeflocken:
+
+<String id="8f364bb5-d1b0-4907-b99f-533e44ecce07" solution="7" />
+
+<Solution id="96973469-b20e-4cf7-84c3-ac0f9ed60908" title="Lösung Teil a)">
+  ```py live_pyo readonly slim
+  with open('karte.txt', 'w') as f:
+      f.write('*.*.*....**...*..**....*.*....\n.....*......****........*.*...\n....*.....****..*....*..**....\n.**...*..**..**...**..**.**.*.\n...*..*.*...*................*\n...***.*...*...*.......*.*....\n......*.....**.*.*..*...**.*..\n...**.*.......*....*....**..*.\n.**...*.....**......*.*....*..\n...*.........*.*.....*.*....*.\n*..........*........**..*.*.*.\n...*......................*...')
+  ### PRE
+  with open('karte.txt') as datei:
+      text = datei.read()
+  karte = text.splitlines()
+
+  anzahl = 0
+  for zeile in karte:
+      for zeichen in zeile:
+          if zeichen == '*':
+              anzahl = anzahl + 1
+
+  print(anzahl)
+  ```
+</Solution>
+
+<Solution id="01b20fcf-4348-4a64-895a-1e52a819dcd8" title="Lösung Teil b)">
+  ```py live_pyo readonly slim
+  with open('karte.txt', 'w') as f:
+      f.write('*.*.*....**...*..**....*.*....\n.....*......****........*.*...\n....*.....****..*....*..**....\n.**...*..**..**...**..**.**.*.\n...*..*.*...*................*\n...***.*...*...*.......*.*....\n......*.....**.*.*..*...**.*..\n...**.*.......*....*....**..*.\n.**...*.....**......*.*....*..\n...*.........*.*.....*.*....*.\n*..........*........**..*.*.*.\n...*......................*...')
+  ### PRE
+  with open('karte.txt') as datei:
+      text = datei.read()
+  karte = text.splitlines()
+
+  def nachbarn(karte, zeile, spalte):
+      anzahl = 0
+      for dz in [-1, 0, 1]:
+          for ds in [-1, 0, 1]:
+              z = zeile + dz
+              s = spalte + ds
+              if (dz != 0 or ds != 0) and 0 <= z < len(karte) and 0 <= s < len(karte[z]):
+                  if karte[z][s] == '*':
+                      anzahl = anzahl + 1
+      return anzahl
+
+  einsam = 0
+  for zeile in range(len(karte)):
+      for spalte in range(len(karte[zeile])):
+          if karte[zeile][spalte] == '*' and nachbarn(karte, zeile, spalte) == 0:
+              einsam = einsam + 1
+
+  print(einsam)
+  ```
+</Solution>
+::::

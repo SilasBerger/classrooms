@@ -1,0 +1,168 @@
+---
+page_id: 2f82ce9b-603d-47d9-bfc4-fe928ea236dc
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 7: Die Primzahl-Regale
+
+::::aufgabe[Rätsel 7: Die Primzahl-Regale]
+<TaskState id="6ddbfdeb-269a-4090-96b9-ab1496d78ca4" />
+
+<AdventOfCode title="Rätsel 7: Die Primzahl-Regale">
+Der Lager-Elf Primus ist ein grosser Fan von *Primzahlen*. Er behauptet, er habe Geschenke nur in Regale gelegt, deren Nummer eine Primzahl ist.
+
+Zur Erinnerung: Eine Primzahl ist eine natürliche Zahl grösser als `1`, die nur durch `1` und durch sich selbst teilbar ist, z.B. `2`, `3`, `5`, `7`, `11` oder `13`. Die Zahl `9` ist keine Primzahl, weil sie durch `3` teilbar ist.
+
+Beispiel: In der Liste `[4, 7, 9, 2, 15, 11]` sind `7`, `2` und `11` Primzahlen, also `3` Regalnummern.
+
+*Wie viele der Regalnummern sind Primzahlen?*
+</AdventOfCode>
+
+Der Rätsel-Input sind die Listen `regale` (die Regalnummern) und `geschenke` (die Anzahl Geschenke in diesem Regal, für Teil 2). Werte mit demselben Index gehören zum selben Regal. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipps zu Teil 1]
+- Schreiben Sie eine Funktion `ist_primzahl(n)`, die `True` oder `False` zurückgibt.
+- Prüfen Sie darin mit einer Schleife für alle Zahlen von `2` bis `n - 1`, ob `n` durch diese Zahl teilbar ist. Ob eine Zahl durch eine andere teilbar ist, finden Sie mit dem Modulo-Operator `%` heraus.
+- Testen Sie Ihre Funktion zuerst mit einigen Zahlen, z.B. `print(ist_primzahl(7))` und `print(ist_primzahl(9))`.
+:::
+
+```py live_py id=11083de3-5f3d-4a91-83c8-0fa96c6ebdad
+regale = [
+    187, 319, 556, 355, 809, 620, 609, 647, 941, 920, 358, 295, 367, 656, 716, 474, 454, 953, 756,
+    948, 184, 708, 15, 150, 633, 157, 716, 677, 492, 173, 851, 334, 475, 498, 344, 605, 79, 585,
+    295, 868, 198, 556, 262, 5, 909, 915, 184, 305, 616, 5, 242, 667, 115, 626, 925, 601, 787, 220,
+    931, 714, 890, 401, 302, 834, 463, 929, 579, 827, 675, 42, 250, 203, 383, 112, 842, 150, 203,
+    416, 848, 439, 836, 418, 559, 717, 906, 224, 200, 323, 461, 94, 628, 232, 477, 637, 935, 370,
+    423, 895, 830, 582, 517, 794, 460, 102, 794, 949, 656, 225, 294, 631, 222, 882, 167, 939, 485,
+    184, 579, 63, 760, 717, 668, 309, 236, 48, 247, 986, 187, 156, 124, 315, 75, 477, 906, 824,
+    833, 738, 225, 781, 16, 111, 382, 292, 399, 703, 328, 44, 339, 992, 327, 364
+]
+geschenke = [
+    3, 3, 11, 20, 37, 31, 34, 10, 28, 35, 27, 11, 22, 25, 38, 24, 10, 29, 37, 35, 1, 16, 2, 37, 4,
+    3, 7, 17, 1, 22, 7, 20, 19, 23, 38, 40, 6, 6, 28, 38, 13, 37, 2, 37, 19, 35, 27, 4, 22, 4, 38,
+    14, 27, 17, 6, 8, 8, 25, 38, 20, 19, 40, 30, 29, 21, 14, 2, 21, 17, 33, 13, 8, 2, 9, 14, 8, 19,
+    1, 13, 10, 19, 21, 23, 29, 12, 3, 38, 32, 25, 23, 26, 18, 30, 27, 3, 5, 20, 6, 4, 14, 16, 13,
+    24, 12, 5, 17, 18, 32, 5, 10, 5, 29, 29, 10, 2, 28, 16, 1, 28, 2, 12, 26, 19, 24, 16, 19, 2,
+    25, 27, 1, 32, 26, 36, 15, 13, 7, 10, 32, 18, 4, 28, 19, 14, 35, 34, 25, 27, 25, 36, 36
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Anzahl Regalnummern, die Primzahlen sind:
+
+<String id="1e1d1e5c-0394-4346-8d1e-688878a01338" solution="22" />
+
+<AdventOfCode title="Teil 2">
+Primus' Behauptung stimmt nicht ganz: Auch in anderen Regalen liegen Geschenke. Die Liste `geschenke` gibt an, wie viele Geschenke in jedem Regal liegen.
+
+Beispiel: Zu den Regalen `[4, 7, 9, 2, 15, 11]` gehört die Liste `[5, 3, 8, 6, 2, 4]`. In den Primzahl-Regalen `7`, `2` und `11` liegen `3 + 6 + 4 = 13` Geschenke.
+
+*Wie viele Geschenke liegen insgesamt in den Regalen, deren Nummer eine Primzahl ist?*
+</AdventOfCode>
+
+```py live_py id=97896206-1636-4b75-ad3b-52956adfae68
+regale = [
+    187, 319, 556, 355, 809, 620, 609, 647, 941, 920, 358, 295, 367, 656, 716, 474, 454, 953, 756,
+    948, 184, 708, 15, 150, 633, 157, 716, 677, 492, 173, 851, 334, 475, 498, 344, 605, 79, 585,
+    295, 868, 198, 556, 262, 5, 909, 915, 184, 305, 616, 5, 242, 667, 115, 626, 925, 601, 787, 220,
+    931, 714, 890, 401, 302, 834, 463, 929, 579, 827, 675, 42, 250, 203, 383, 112, 842, 150, 203,
+    416, 848, 439, 836, 418, 559, 717, 906, 224, 200, 323, 461, 94, 628, 232, 477, 637, 935, 370,
+    423, 895, 830, 582, 517, 794, 460, 102, 794, 949, 656, 225, 294, 631, 222, 882, 167, 939, 485,
+    184, 579, 63, 760, 717, 668, 309, 236, 48, 247, 986, 187, 156, 124, 315, 75, 477, 906, 824,
+    833, 738, 225, 781, 16, 111, 382, 292, 399, 703, 328, 44, 339, 992, 327, 364
+]
+geschenke = [
+    3, 3, 11, 20, 37, 31, 34, 10, 28, 35, 27, 11, 22, 25, 38, 24, 10, 29, 37, 35, 1, 16, 2, 37, 4,
+    3, 7, 17, 1, 22, 7, 20, 19, 23, 38, 40, 6, 6, 28, 38, 13, 37, 2, 37, 19, 35, 27, 4, 22, 4, 38,
+    14, 27, 17, 6, 8, 8, 25, 38, 20, 19, 40, 30, 29, 21, 14, 2, 21, 17, 33, 13, 8, 2, 9, 14, 8, 19,
+    1, 13, 10, 19, 21, 23, 29, 12, 3, 38, 32, 25, 23, 26, 18, 30, 27, 3, 5, 20, 6, 4, 14, 16, 13,
+    24, 12, 5, 17, 18, 32, 5, 10, 5, 29, 29, 10, 2, 28, 16, 1, 28, 2, 12, 26, 19, 24, 16, 19, 2,
+    25, 27, 1, 32, 26, 36, 15, 13, 7, 10, 32, 18, 4, 28, 19, 14, 35, 34, 25, 27, 25, 36, 36
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Anzahl Geschenke in den Primzahl-Regalen:
+
+<String id="44be5bf9-a21b-492c-ae48-29cf8cf1d460" solution="403" />
+
+<Solution id="8785ecd6-40dd-4be9-a833-c0bbde9ffbd5" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  regale = [
+      187, 319, 556, 355, 809, 620, 609, 647, 941, 920, 358, 295, 367, 656, 716, 474, 454, 953, 756,
+      948, 184, 708, 15, 150, 633, 157, 716, 677, 492, 173, 851, 334, 475, 498, 344, 605, 79, 585,
+      295, 868, 198, 556, 262, 5, 909, 915, 184, 305, 616, 5, 242, 667, 115, 626, 925, 601, 787, 220,
+      931, 714, 890, 401, 302, 834, 463, 929, 579, 827, 675, 42, 250, 203, 383, 112, 842, 150, 203,
+      416, 848, 439, 836, 418, 559, 717, 906, 224, 200, 323, 461, 94, 628, 232, 477, 637, 935, 370,
+      423, 895, 830, 582, 517, 794, 460, 102, 794, 949, 656, 225, 294, 631, 222, 882, 167, 939, 485,
+      184, 579, 63, 760, 717, 668, 309, 236, 48, 247, 986, 187, 156, 124, 315, 75, 477, 906, 824,
+      833, 738, 225, 781, 16, 111, 382, 292, 399, 703, 328, 44, 339, 992, 327, 364
+  ]
+  geschenke = [
+      3, 3, 11, 20, 37, 31, 34, 10, 28, 35, 27, 11, 22, 25, 38, 24, 10, 29, 37, 35, 1, 16, 2, 37, 4,
+      3, 7, 17, 1, 22, 7, 20, 19, 23, 38, 40, 6, 6, 28, 38, 13, 37, 2, 37, 19, 35, 27, 4, 22, 4, 38,
+      14, 27, 17, 6, 8, 8, 25, 38, 20, 19, 40, 30, 29, 21, 14, 2, 21, 17, 33, 13, 8, 2, 9, 14, 8, 19,
+      1, 13, 10, 19, 21, 23, 29, 12, 3, 38, 32, 25, 23, 26, 18, 30, 27, 3, 5, 20, 6, 4, 14, 16, 13,
+      24, 12, 5, 17, 18, 32, 5, 10, 5, 29, 29, 10, 2, 28, 16, 1, 28, 2, 12, 26, 19, 24, 16, 19, 2,
+      25, 27, 1, 32, 26, 36, 15, 13, 7, 10, 32, 18, 4, 28, 19, 14, 35, 34, 25, 27, 25, 36, 36
+  ]
+  ### PRE
+  def ist_primzahl(n):
+      if n < 2:
+          return False
+      for teiler in range(2, n):
+          if n % teiler == 0:
+              return False
+      return True
+
+  anzahl = 0
+  for nummer in regale:
+      if ist_primzahl(nummer):
+          anzahl = anzahl + 1
+
+  print(anzahl)
+  ```
+</Solution>
+
+<Solution id="6f8d0b95-49f6-4699-a2ad-16c1fdd45dfe" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  regale = [
+      187, 319, 556, 355, 809, 620, 609, 647, 941, 920, 358, 295, 367, 656, 716, 474, 454, 953, 756,
+      948, 184, 708, 15, 150, 633, 157, 716, 677, 492, 173, 851, 334, 475, 498, 344, 605, 79, 585,
+      295, 868, 198, 556, 262, 5, 909, 915, 184, 305, 616, 5, 242, 667, 115, 626, 925, 601, 787, 220,
+      931, 714, 890, 401, 302, 834, 463, 929, 579, 827, 675, 42, 250, 203, 383, 112, 842, 150, 203,
+      416, 848, 439, 836, 418, 559, 717, 906, 224, 200, 323, 461, 94, 628, 232, 477, 637, 935, 370,
+      423, 895, 830, 582, 517, 794, 460, 102, 794, 949, 656, 225, 294, 631, 222, 882, 167, 939, 485,
+      184, 579, 63, 760, 717, 668, 309, 236, 48, 247, 986, 187, 156, 124, 315, 75, 477, 906, 824,
+      833, 738, 225, 781, 16, 111, 382, 292, 399, 703, 328, 44, 339, 992, 327, 364
+  ]
+  geschenke = [
+      3, 3, 11, 20, 37, 31, 34, 10, 28, 35, 27, 11, 22, 25, 38, 24, 10, 29, 37, 35, 1, 16, 2, 37, 4,
+      3, 7, 17, 1, 22, 7, 20, 19, 23, 38, 40, 6, 6, 28, 38, 13, 37, 2, 37, 19, 35, 27, 4, 22, 4, 38,
+      14, 27, 17, 6, 8, 8, 25, 38, 20, 19, 40, 30, 29, 21, 14, 2, 21, 17, 33, 13, 8, 2, 9, 14, 8, 19,
+      1, 13, 10, 19, 21, 23, 29, 12, 3, 38, 32, 25, 23, 26, 18, 30, 27, 3, 5, 20, 6, 4, 14, 16, 13,
+      24, 12, 5, 17, 18, 32, 5, 10, 5, 29, 29, 10, 2, 28, 16, 1, 28, 2, 12, 26, 19, 24, 16, 19, 2,
+      25, 27, 1, 32, 26, 36, 15, 13, 7, 10, 32, 18, 4, 28, 19, 14, 35, 34, 25, 27, 25, 36, 36
+  ]
+  ### PRE
+  def ist_primzahl(n):
+      if n < 2:
+          return False
+      for teiler in range(2, n):
+          if n % teiler == 0:
+              return False
+      return True
+
+  total = 0
+  for i in range(len(regale)):
+      if ist_primzahl(regale[i]):
+          total = total + geschenke[i]
+
+  print(total)
+  ```
+</Solution>
+::::

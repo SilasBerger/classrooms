@@ -1,0 +1,191 @@
+---
+page_id: 6e3fafba-4c1b-4b0c-879d-85e1abf061f3
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 8: Der Testflug
+
+::::aufgabe[Rätsel 8: Der Testflug]
+<TaskState id="2f053342-ac6f-4051-ab15-a5e512573615" />
+
+<AdventOfCode title="Rätsel 8: Der Testflug">
+Vor dem grossen Einsatz macht der Weihnachtsmann einen Testflug mit dem Schlitten. Der Flugschreiber hat dabei alle Steuerbefehle aufgezeichnet. Zu jedem Befehl gehört ein Wert:
+
+- `'vorwaerts'`: Der Schlitten fliegt so viele Meter vorwärts, wie der Wert angibt.
+- `'hoch'`: Die Flughöhe steigt um den Wert.
+- `'runter'`: Die Flughöhe sinkt um den Wert.
+
+Der Schlitten startet bei der Position `0` und auf der Höhe `0`.
+
+Beispiel mit den Befehlen `['vorwaerts', 'hoch', 'vorwaerts', 'runter', 'hoch', 'vorwaerts']` und den Werten `[5, 5, 8, 3, 8, 2]`:
+
+- Die Position am Ende ist `5 + 8 + 2 = 15`.
+- Die Höhe am Ende ist `5 - 3 + 8 = 10`.
+- Position mal Höhe ergibt `15 * 10 = 150`.
+
+*Was ergibt die Position am Ende mal die Höhe am Ende?*
+</AdventOfCode>
+
+Der Rätsel-Input sind die Listen `befehle` und `werte`. Werte mit demselben Index gehören zusammen. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipp zu Teil 1]
+Merken Sie sich die Position und die Höhe in je einer Variable. Durchlaufen Sie die beiden Listen über die Indizes und unterscheiden Sie die drei Befehle mit `if`, `elif` und `else`.
+:::
+
+```py live_py id=807d9ae4-c1f8-4b32-bf7b-f1939d7ba4e1
+befehle = [
+    'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'hoch', 'vorwaerts',
+    'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter',
+    'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'runter', 'hoch',
+    'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'runter', 'vorwaerts', 'vorwaerts',
+    'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch',
+    'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts',
+    'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts',
+    'hoch', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'vorwaerts', 'runter',
+    'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'runter', 'runter',
+    'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts',
+    'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'runter',
+    'vorwaerts', 'hoch', 'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'hoch', 'vorwaerts'
+]
+werte = [
+    6, 8, 2, 7, 7, 8, 3, 6, 8, 6, 8, 8, 8, 8, 7, 8, 8, 4, 8, 8, 3, 6, 6, 6, 3, 6, 7, 5, 4, 4, 4, 5,
+    9, 7, 1, 9, 2, 4, 2, 3, 7, 8, 6, 7, 4, 3, 5, 1, 8, 4, 6, 7, 5, 2, 5, 7, 3, 4, 3, 4, 2, 4, 7, 4,
+    7, 9, 4, 4, 3, 5, 2, 1, 5, 3, 4, 4, 8, 1, 6, 9, 4, 1, 7, 5, 7, 6, 3, 8, 5, 2, 6, 7, 7, 1, 8, 5,
+    6, 2, 7, 6
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Position mal Höhe:
+
+<String id="f9a69943-a4ea-4c32-b266-6f87dc9431e2" solution="20160" />
+
+<AdventOfCode title="Teil 2">
+Beim Lesen der Bedienungsanleitung merkt der Weihnachtsmann, dass die Befehle ganz anders gemeint sind. Der Schlitten hat nämlich eine *Neigung*, die zu Beginn `0` ist:
+
+- `'hoch'`: Die Neigung steigt um den Wert.
+- `'runter'`: Die Neigung sinkt um den Wert.
+- `'vorwaerts'`: Der Schlitten fliegt so viele Meter vorwärts, wie der Wert angibt. Gleichzeitig ändert sich die Höhe um *Neigung mal Wert*.
+
+Mit dem Beispiel von oben:
+
+- `vorwaerts 5`: Position `5`. Die Neigung ist `0`, die Höhe bleibt `0`.
+- `hoch 5`: Neigung `5`.
+- `vorwaerts 8`: Position `13`, Höhe `0 + 5 * 8 = 40`.
+- `runter 3`: Neigung `2`.
+- `hoch 8`: Neigung `10`.
+- `vorwaerts 2`: Position `15`, Höhe `40 + 10 * 2 = 60`.
+
+Position mal Höhe ergibt `15 * 60 = 900`.
+
+*Was ergibt mit diesen neuen Regeln die Position am Ende mal die Höhe am Ende?*
+</AdventOfCode>
+
+```py live_py id=72358867-79fe-4e72-8be3-b9d166a18237
+befehle = [
+    'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'hoch', 'vorwaerts',
+    'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter',
+    'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'runter', 'hoch',
+    'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'runter', 'vorwaerts', 'vorwaerts',
+    'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch',
+    'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts',
+    'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts',
+    'hoch', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'vorwaerts', 'runter',
+    'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'runter', 'runter',
+    'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts',
+    'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'runter',
+    'vorwaerts', 'hoch', 'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'hoch', 'vorwaerts'
+]
+werte = [
+    6, 8, 2, 7, 7, 8, 3, 6, 8, 6, 8, 8, 8, 8, 7, 8, 8, 4, 8, 8, 3, 6, 6, 6, 3, 6, 7, 5, 4, 4, 4, 5,
+    9, 7, 1, 9, 2, 4, 2, 3, 7, 8, 6, 7, 4, 3, 5, 1, 8, 4, 6, 7, 5, 2, 5, 7, 3, 4, 3, 4, 2, 4, 7, 4,
+    7, 9, 4, 4, 3, 5, 2, 1, 5, 3, 4, 4, 8, 1, 6, 9, 4, 1, 7, 5, 7, 6, 3, 8, 5, 2, 6, 7, 7, 1, 8, 5,
+    6, 2, 7, 6
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Position mal Höhe mit den neuen Regeln:
+
+<String id="7db4890c-1481-4f8f-bcf8-1a13ca6ef3ed" solution="2951136" />
+
+<Solution id="9ae15c4a-3e41-4f8a-b515-44fa8d11fb63" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  befehle = [
+      'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'hoch', 'vorwaerts',
+      'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter',
+      'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'runter', 'hoch',
+      'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'runter', 'vorwaerts', 'vorwaerts',
+      'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch',
+      'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts',
+      'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts',
+      'hoch', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'vorwaerts', 'runter',
+      'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'runter', 'runter',
+      'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts',
+      'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'runter',
+      'vorwaerts', 'hoch', 'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'hoch', 'vorwaerts'
+  ]
+  werte = [
+      6, 8, 2, 7, 7, 8, 3, 6, 8, 6, 8, 8, 8, 8, 7, 8, 8, 4, 8, 8, 3, 6, 6, 6, 3, 6, 7, 5, 4, 4, 4, 5,
+      9, 7, 1, 9, 2, 4, 2, 3, 7, 8, 6, 7, 4, 3, 5, 1, 8, 4, 6, 7, 5, 2, 5, 7, 3, 4, 3, 4, 2, 4, 7, 4,
+      7, 9, 4, 4, 3, 5, 2, 1, 5, 3, 4, 4, 8, 1, 6, 9, 4, 1, 7, 5, 7, 6, 3, 8, 5, 2, 6, 7, 7, 1, 8, 5,
+      6, 2, 7, 6
+  ]
+  ### PRE
+  position = 0
+  hoehe = 0
+  for i in range(len(befehle)):
+      if befehle[i] == 'vorwaerts':
+          position = position + werte[i]
+      elif befehle[i] == 'hoch':
+          hoehe = hoehe + werte[i]
+      else:
+          hoehe = hoehe - werte[i]
+
+  print(position * hoehe)
+  ```
+</Solution>
+
+<Solution id="7805c547-c336-420d-b375-0843d29c95bf" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  befehle = [
+      'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'hoch', 'vorwaerts',
+      'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'runter',
+      'hoch', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'runter', 'hoch',
+      'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'runter', 'runter', 'vorwaerts', 'vorwaerts',
+      'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch',
+      'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts',
+      'vorwaerts', 'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'vorwaerts',
+      'hoch', 'runter', 'runter', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'vorwaerts', 'runter',
+      'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'runter', 'runter',
+      'vorwaerts', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'vorwaerts',
+      'hoch', 'runter', 'vorwaerts', 'vorwaerts', 'vorwaerts', 'hoch', 'vorwaerts', 'runter',
+      'vorwaerts', 'hoch', 'vorwaerts', 'hoch', 'vorwaerts', 'runter', 'hoch', 'vorwaerts'
+  ]
+  werte = [
+      6, 8, 2, 7, 7, 8, 3, 6, 8, 6, 8, 8, 8, 8, 7, 8, 8, 4, 8, 8, 3, 6, 6, 6, 3, 6, 7, 5, 4, 4, 4, 5,
+      9, 7, 1, 9, 2, 4, 2, 3, 7, 8, 6, 7, 4, 3, 5, 1, 8, 4, 6, 7, 5, 2, 5, 7, 3, 4, 3, 4, 2, 4, 7, 4,
+      7, 9, 4, 4, 3, 5, 2, 1, 5, 3, 4, 4, 8, 1, 6, 9, 4, 1, 7, 5, 7, 6, 3, 8, 5, 2, 6, 7, 7, 1, 8, 5,
+      6, 2, 7, 6
+  ]
+  ### PRE
+  position = 0
+  hoehe = 0
+  neigung = 0
+  for i in range(len(befehle)):
+      if befehle[i] == 'vorwaerts':
+          position = position + werte[i]
+          hoehe = hoehe + neigung * werte[i]
+      elif befehle[i] == 'hoch':
+          neigung = neigung + werte[i]
+      else:
+          neigung = neigung - werte[i]
+
+  print(position * hoehe)
+  ```
+</Solution>
+::::

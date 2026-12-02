@@ -1,0 +1,160 @@
+---
+page_id: e7231faa-f9d6-43f0-9a1d-ac9ced1512ba
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 4: Die Lagertür
+
+::::aufgabe[Rätsel 4: Die Lagertür]
+<TaskState id="bbd415f5-4dc7-48ed-a76e-064373bc14a7" />
+
+<AdventOfCode title="Rätsel 4: Die Lagertür">
+Das Geschenkelager ist mit einem Zahlenschloss verschlossen. Neben der Tür hängt eine lange Liste mit Ziffern und ein Zettel:
+
+> «Der Code ist die Summe aller Ziffern, die gleich sind wie die Ziffer *davor*. Die Liste ist ringförmig: Die erste Ziffer wird mit der *letzten* verglichen.»
+
+Beispiele:
+
+- `[1, 1, 2, 2]` ergibt `3`: Die zweite Ziffer (`1`) ist gleich wie die erste, die vierte Ziffer (`2`) ist gleich wie die dritte. `1 + 2 = 3`.
+- `[1, 1, 1, 1]` ergibt `4`: Jede Ziffer ist gleich wie die Ziffer davor, auch die erste (verglichen mit der letzten).
+- `[1, 2, 3, 4]` ergibt `0`: Keine Ziffer ist gleich wie die Ziffer davor.
+- `[9, 1, 2, 1, 2, 1, 2, 9]` ergibt `9`: Nur die erste Ziffer ist gleich wie die Ziffer davor, also wie die letzte.
+
+*Wie lautet der Code?*
+</AdventOfCode>
+
+Der Rätsel-Input ist die Liste `ziffern`. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipp zu Teil 1]
+Durchlaufen Sie die Liste über die Indizes und vergleichen Sie `ziffern[i]` mit `ziffern[i - 1]`. Überlegen Sie: Was ist `ziffern[i - 1]` für `i = 0`?
+:::
+
+```py live_py id=0ab185cf-1b55-4a75-8320-f022f2c2db56
+ziffern = [
+    4, 4, 9, 3, 9, 6, 2, 2, 2, 1, 8, 9, 9, 7, 6, 1, 1, 8, 2, 1, 6, 2, 2, 1, 4, 4, 3, 3, 5, 3, 8, 5,
+    7, 8, 8, 2, 8, 8, 5, 8, 6, 6, 6, 1, 9, 2, 8, 8, 8, 5, 5, 2, 4, 6, 5, 7, 2, 5, 2, 1, 7, 7, 7, 8,
+    8, 2, 7, 7, 9, 9, 6, 9, 1, 1, 9, 9, 9, 9, 9, 9, 6, 6, 7, 4, 6, 1, 1, 2, 2, 3, 2, 5, 6, 1, 6, 9,
+    5, 5, 8, 4, 4, 9, 9, 3, 1, 7, 7, 1, 8, 9, 7, 5, 3, 2, 7, 2, 1, 7, 3, 3, 3, 3, 3, 7, 2, 9, 9, 9,
+    6, 1, 6, 6, 6, 5, 3, 3, 3, 3, 1, 1, 5, 5, 5, 4, 4, 1, 1, 6, 9, 3, 8, 8, 8, 3, 2, 2, 1, 4, 2, 4,
+    1, 8, 4, 1, 4, 3, 4, 6, 8, 4, 9, 2, 8, 6, 1, 7, 2, 2, 1, 1, 9, 6, 4, 2, 5, 6, 3, 3, 7, 9, 4, 9,
+    7, 7, 7, 4, 4, 3, 1, 1, 1, 1, 8, 8, 4, 3, 9, 2, 5, 3, 1, 1, 4, 2, 1, 2, 9, 9, 6, 6, 6, 9, 5, 5,
+    5, 1, 4, 4, 4, 4, 7, 9, 1, 1, 1, 4, 3, 3, 6, 4, 3, 2, 2, 2, 2, 1, 1, 7, 3, 3, 9, 9, 5, 5, 6, 4,
+    1, 1, 8, 8, 5, 6, 8, 1, 9, 8, 6, 3, 3, 2, 1, 8, 7, 7, 6, 9, 9, 3, 5, 5, 5, 5, 9, 2, 2, 2, 3, 4,
+    7, 8, 7, 4, 4, 1, 7, 7, 4, 4, 5, 5, 9, 9, 6, 7, 4, 7, 6, 6, 3, 4, 1, 9, 3, 7, 7, 4, 5, 1, 5, 5,
+    2, 4, 9, 9, 8, 1, 7, 7, 3, 8, 6, 1, 9, 6, 6, 5, 1, 1, 6, 6, 5, 6, 3, 3, 3, 3, 4, 1, 2, 6, 3, 3,
+    3, 6, 6, 3, 3, 3, 2, 2, 1, 4, 8, 2, 7, 7, 7, 7, 4, 1, 1, 1, 5, 1, 1, 8, 2, 7, 7, 2, 6, 6, 6, 6,
+    6, 2, 2, 9, 7, 9, 7, 8, 8, 3, 4, 4, 3, 2, 7, 8
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Code der ersten Tür:
+
+<String id="6df1c7dc-91ea-458a-8a53-85229577e413" solution="608" />
+
+<AdventOfCode title="Teil 2">
+Die Tür öffnet sich, aber dahinter ist eine zweite Tür mit einem neuen Zettel:
+
+> «Vergleichen Sie jede Ziffer mit der Ziffer, die *eine halbe Liste weiter hinten* steht. Die Liste ist weiterhin ringförmig.»
+
+Bei einer Liste mit `10` Ziffern wird also die Ziffer mit dem Index `0` mit der Ziffer mit dem Index `5` verglichen, Index `1` mit Index `6` usw. Index `5` wird mit Index `0` verglichen, weil es nach dem Ende der Liste wieder vorne weitergeht. Die Listen haben immer eine gerade Anzahl Ziffern.
+
+Beispiele:
+
+- `[1, 2, 1, 2]` ergibt `6`.
+- `[1, 2, 2, 1]` ergibt `0`.
+- `[1, 2, 3, 4, 2, 5]` ergibt `4`.
+- `[1, 2, 3, 1, 2, 3]` ergibt `12`.
+- `[1, 2, 1, 3, 1, 4, 1, 5]` ergibt `4`.
+
+*Wie lautet der Code der zweiten Tür?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Die Ziffer, mit der Sie `ziffern[i]` vergleichen, hat den Index `i + len(ziffern) // 2`. Am Ende der Liste wird dieser Index aber zu gross. Damit es wieder vorne weitergeht, hilft der Modulo-Operator `%`.
+:::
+
+```py live_py id=bfd6f23f-164d-4ef7-9ddd-d3e468f317b0
+ziffern = [
+    4, 4, 9, 3, 9, 6, 2, 2, 2, 1, 8, 9, 9, 7, 6, 1, 1, 8, 2, 1, 6, 2, 2, 1, 4, 4, 3, 3, 5, 3, 8, 5,
+    7, 8, 8, 2, 8, 8, 5, 8, 6, 6, 6, 1, 9, 2, 8, 8, 8, 5, 5, 2, 4, 6, 5, 7, 2, 5, 2, 1, 7, 7, 7, 8,
+    8, 2, 7, 7, 9, 9, 6, 9, 1, 1, 9, 9, 9, 9, 9, 9, 6, 6, 7, 4, 6, 1, 1, 2, 2, 3, 2, 5, 6, 1, 6, 9,
+    5, 5, 8, 4, 4, 9, 9, 3, 1, 7, 7, 1, 8, 9, 7, 5, 3, 2, 7, 2, 1, 7, 3, 3, 3, 3, 3, 7, 2, 9, 9, 9,
+    6, 1, 6, 6, 6, 5, 3, 3, 3, 3, 1, 1, 5, 5, 5, 4, 4, 1, 1, 6, 9, 3, 8, 8, 8, 3, 2, 2, 1, 4, 2, 4,
+    1, 8, 4, 1, 4, 3, 4, 6, 8, 4, 9, 2, 8, 6, 1, 7, 2, 2, 1, 1, 9, 6, 4, 2, 5, 6, 3, 3, 7, 9, 4, 9,
+    7, 7, 7, 4, 4, 3, 1, 1, 1, 1, 8, 8, 4, 3, 9, 2, 5, 3, 1, 1, 4, 2, 1, 2, 9, 9, 6, 6, 6, 9, 5, 5,
+    5, 1, 4, 4, 4, 4, 7, 9, 1, 1, 1, 4, 3, 3, 6, 4, 3, 2, 2, 2, 2, 1, 1, 7, 3, 3, 9, 9, 5, 5, 6, 4,
+    1, 1, 8, 8, 5, 6, 8, 1, 9, 8, 6, 3, 3, 2, 1, 8, 7, 7, 6, 9, 9, 3, 5, 5, 5, 5, 9, 2, 2, 2, 3, 4,
+    7, 8, 7, 4, 4, 1, 7, 7, 4, 4, 5, 5, 9, 9, 6, 7, 4, 7, 6, 6, 3, 4, 1, 9, 3, 7, 7, 4, 5, 1, 5, 5,
+    2, 4, 9, 9, 8, 1, 7, 7, 3, 8, 6, 1, 9, 6, 6, 5, 1, 1, 6, 6, 5, 6, 3, 3, 3, 3, 4, 1, 2, 6, 3, 3,
+    3, 6, 6, 3, 3, 3, 2, 2, 1, 4, 8, 2, 7, 7, 7, 7, 4, 1, 1, 1, 5, 1, 1, 8, 2, 7, 7, 2, 6, 6, 6, 6,
+    6, 2, 2, 9, 7, 9, 7, 8, 8, 3, 4, 4, 3, 2, 7, 8
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Code der zweiten Tür:
+
+<String id="f177e4c4-9f4e-4919-a0a5-da22bf91c33b" solution="192" />
+
+<Solution id="7c988235-5dd1-4931-a00c-177f53848e6d" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  ziffern = [
+      4, 4, 9, 3, 9, 6, 2, 2, 2, 1, 8, 9, 9, 7, 6, 1, 1, 8, 2, 1, 6, 2, 2, 1, 4, 4, 3, 3, 5, 3, 8, 5,
+      7, 8, 8, 2, 8, 8, 5, 8, 6, 6, 6, 1, 9, 2, 8, 8, 8, 5, 5, 2, 4, 6, 5, 7, 2, 5, 2, 1, 7, 7, 7, 8,
+      8, 2, 7, 7, 9, 9, 6, 9, 1, 1, 9, 9, 9, 9, 9, 9, 6, 6, 7, 4, 6, 1, 1, 2, 2, 3, 2, 5, 6, 1, 6, 9,
+      5, 5, 8, 4, 4, 9, 9, 3, 1, 7, 7, 1, 8, 9, 7, 5, 3, 2, 7, 2, 1, 7, 3, 3, 3, 3, 3, 7, 2, 9, 9, 9,
+      6, 1, 6, 6, 6, 5, 3, 3, 3, 3, 1, 1, 5, 5, 5, 4, 4, 1, 1, 6, 9, 3, 8, 8, 8, 3, 2, 2, 1, 4, 2, 4,
+      1, 8, 4, 1, 4, 3, 4, 6, 8, 4, 9, 2, 8, 6, 1, 7, 2, 2, 1, 1, 9, 6, 4, 2, 5, 6, 3, 3, 7, 9, 4, 9,
+      7, 7, 7, 4, 4, 3, 1, 1, 1, 1, 8, 8, 4, 3, 9, 2, 5, 3, 1, 1, 4, 2, 1, 2, 9, 9, 6, 6, 6, 9, 5, 5,
+      5, 1, 4, 4, 4, 4, 7, 9, 1, 1, 1, 4, 3, 3, 6, 4, 3, 2, 2, 2, 2, 1, 1, 7, 3, 3, 9, 9, 5, 5, 6, 4,
+      1, 1, 8, 8, 5, 6, 8, 1, 9, 8, 6, 3, 3, 2, 1, 8, 7, 7, 6, 9, 9, 3, 5, 5, 5, 5, 9, 2, 2, 2, 3, 4,
+      7, 8, 7, 4, 4, 1, 7, 7, 4, 4, 5, 5, 9, 9, 6, 7, 4, 7, 6, 6, 3, 4, 1, 9, 3, 7, 7, 4, 5, 1, 5, 5,
+      2, 4, 9, 9, 8, 1, 7, 7, 3, 8, 6, 1, 9, 6, 6, 5, 1, 1, 6, 6, 5, 6, 3, 3, 3, 3, 4, 1, 2, 6, 3, 3,
+      3, 6, 6, 3, 3, 3, 2, 2, 1, 4, 8, 2, 7, 7, 7, 7, 4, 1, 1, 1, 5, 1, 1, 8, 2, 7, 7, 2, 6, 6, 6, 6,
+      6, 2, 2, 9, 7, 9, 7, 8, 8, 3, 4, 4, 3, 2, 7, 8
+  ]
+  ### PRE
+  code = 0
+  for i in range(len(ziffern)):
+      if ziffern[i] == ziffern[i - 1]:
+          code = code + ziffern[i]
+
+  print(code)
+  ```
+
+  Für `i = 0` ist `ziffern[i - 1]` dasselbe wie `ziffern[-1]`, also die letzte Ziffer. Der negative Index sorgt deshalb ganz automatisch dafür, dass die Liste ringförmig ist.
+</Solution>
+
+<Solution id="b8745ca7-165d-401c-beea-2dad1c9d5c3b" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  ziffern = [
+      4, 4, 9, 3, 9, 6, 2, 2, 2, 1, 8, 9, 9, 7, 6, 1, 1, 8, 2, 1, 6, 2, 2, 1, 4, 4, 3, 3, 5, 3, 8, 5,
+      7, 8, 8, 2, 8, 8, 5, 8, 6, 6, 6, 1, 9, 2, 8, 8, 8, 5, 5, 2, 4, 6, 5, 7, 2, 5, 2, 1, 7, 7, 7, 8,
+      8, 2, 7, 7, 9, 9, 6, 9, 1, 1, 9, 9, 9, 9, 9, 9, 6, 6, 7, 4, 6, 1, 1, 2, 2, 3, 2, 5, 6, 1, 6, 9,
+      5, 5, 8, 4, 4, 9, 9, 3, 1, 7, 7, 1, 8, 9, 7, 5, 3, 2, 7, 2, 1, 7, 3, 3, 3, 3, 3, 7, 2, 9, 9, 9,
+      6, 1, 6, 6, 6, 5, 3, 3, 3, 3, 1, 1, 5, 5, 5, 4, 4, 1, 1, 6, 9, 3, 8, 8, 8, 3, 2, 2, 1, 4, 2, 4,
+      1, 8, 4, 1, 4, 3, 4, 6, 8, 4, 9, 2, 8, 6, 1, 7, 2, 2, 1, 1, 9, 6, 4, 2, 5, 6, 3, 3, 7, 9, 4, 9,
+      7, 7, 7, 4, 4, 3, 1, 1, 1, 1, 8, 8, 4, 3, 9, 2, 5, 3, 1, 1, 4, 2, 1, 2, 9, 9, 6, 6, 6, 9, 5, 5,
+      5, 1, 4, 4, 4, 4, 7, 9, 1, 1, 1, 4, 3, 3, 6, 4, 3, 2, 2, 2, 2, 1, 1, 7, 3, 3, 9, 9, 5, 5, 6, 4,
+      1, 1, 8, 8, 5, 6, 8, 1, 9, 8, 6, 3, 3, 2, 1, 8, 7, 7, 6, 9, 9, 3, 5, 5, 5, 5, 9, 2, 2, 2, 3, 4,
+      7, 8, 7, 4, 4, 1, 7, 7, 4, 4, 5, 5, 9, 9, 6, 7, 4, 7, 6, 6, 3, 4, 1, 9, 3, 7, 7, 4, 5, 1, 5, 5,
+      2, 4, 9, 9, 8, 1, 7, 7, 3, 8, 6, 1, 9, 6, 6, 5, 1, 1, 6, 6, 5, 6, 3, 3, 3, 3, 4, 1, 2, 6, 3, 3,
+      3, 6, 6, 3, 3, 3, 2, 2, 1, 4, 8, 2, 7, 7, 7, 7, 4, 1, 1, 1, 5, 1, 1, 8, 2, 7, 7, 2, 6, 6, 6, 6,
+      6, 2, 2, 9, 7, 9, 7, 8, 8, 3, 4, 4, 3, 2, 7, 8
+  ]
+  ### PRE
+  code = 0
+  for i in range(len(ziffern)):
+      gegenueber = (i + len(ziffern) // 2) % len(ziffern)
+      if ziffern[i] == ziffern[gegenueber]:
+          code = code + ziffern[i]
+
+  print(code)
+  ```
+</Solution>
+::::

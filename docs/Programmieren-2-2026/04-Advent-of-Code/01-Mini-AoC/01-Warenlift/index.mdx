@@ -1,0 +1,124 @@
+---
+page_id: da302c52-ef02-4f5f-989e-57e19771e55a
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 1: Der Warenlift
+
+::::aufgabe[Rätsel 1: Der Warenlift]
+<TaskState id="5fe0c5d8-d423-4520-83fb-acc76ea7ab31" />
+
+<AdventOfCode title="Rätsel 1: Der Warenlift">
+Die Weihnachtswerkstatt ist ein riesiges Gebäude mit vielen Stockwerken. Der Elf Pixel fährt den ganzen Tag mit dem Warenlift Geschenke herum. Jetzt findet er sein letztes Paket nicht mehr, und er weiss nicht mehr, in welchem Stockwerk er es abgeladen hat.
+
+Zum Glück zeichnet der Lift jede Fahrt auf: `'rauf'` bedeutet ein Stockwerk nach oben, `'runter'` ein Stockwerk nach unten. Pixel ist im *Erdgeschoss* (Stockwerk `0`) gestartet.
+
+Beispiele:
+
+- `['rauf', 'rauf', 'runter']` endet im Stockwerk `1`.
+- `['runter', 'runter', 'rauf', 'runter']` endet im Stockwerk `-2`.
+- `['rauf', 'runter', 'rauf', 'rauf', 'rauf']` endet im Stockwerk `3`.
+
+*In welchem Stockwerk endet Pixel mit den Fahrten aus seinem Liftprotokoll?*
+</AdventOfCode>
+
+Das Liftprotokoll ist im Editor als Liste `fahrten` vorgegeben. Um Ihr Programm mit einem Beispiel zu testen, können Sie die Liste vorübergehend durch eine Beispiel-Liste ersetzen.
+
+:::tip[Tipp zu Teil 1]
+Merken Sie sich das aktuelle Stockwerk in einer Variable, die bei `0` startet. Durchlaufen Sie die Liste und ändern Sie das Stockwerk je nach Fahrt.
+:::
+
+```py live_py id=1055fdaa-67b3-457f-97bc-157d5a1666eb
+fahrten = [
+    'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter',
+    'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf',
+    'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'rauf', 'runter', 'rauf', 'runter',
+    'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'runter',
+    'rauf', 'runter', 'rauf', 'runter', 'runter', 'runter', 'runter', 'rauf',
+    'rauf', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf', 'rauf', 'rauf',
+    'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'runter'
+]
+
+# Ihr Code ab hier...
+```
+
+Stockwerk am Ende:
+
+<String id="a5b1a64e-4996-4235-95e6-947eb1706e75" solution="4" />
+
+<AdventOfCode title="Teil 2">
+Pixel findet sein Paket. Dabei fällt ihm auf, dass er unterwegs einmal versehentlich in den *Keller* (Stockwerk `-1`) gefahren ist. Und dort unten wohnt der grimmige Hausmeister-Elf!
+
+Bei der wievielten Fahrt ist Pixel *zum ersten Mal* im Keller angekommen? Die erste Fahrt der Liste hat die Nummer `1`.
+
+Beispiele:
+
+- `['runter']`: Fahrt `1`.
+- `['rauf', 'runter', 'runter', 'rauf', 'runter']`: Fahrt `3`. Nach der fünften Fahrt ist Pixel zwar nochmals im Keller, gesucht ist aber nur das *erste* Mal.
+
+*Bei welcher Fahrt kommt Pixel zum ersten Mal im Keller an?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Durchlaufen Sie die Liste über die Indizes (`for i in range(len(fahrten))`): Die Fahrt mit dem Index `i` hat die Nummer `i + 1`. Merken Sie sich die gesuchte Nummer in einer Variable `erste`, die zu Beginn `0` ist. Speichern Sie die Nummer nur dann, wenn Pixel im Keller ist **und** `erste` noch `0` ist.
+:::
+
+```py live_py id=c1a80a11-9fd3-48e1-b54b-dd8f2c5e6b10
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Fahrt, bei der Pixel zum ersten Mal im Keller ankommt:
+
+<String id="3f173965-5156-4830-b4cf-4df75f2b3ccf" solution="39" />
+
+<Solution id="6bd9eacf-aa66-408e-9ebf-715067651de9" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  fahrten = [
+      'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter',
+      'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf',
+      'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'rauf', 'runter', 'rauf', 'runter',
+      'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'runter',
+      'rauf', 'runter', 'rauf', 'runter', 'runter', 'runter', 'runter', 'rauf',
+      'rauf', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf', 'rauf', 'rauf',
+      'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'runter'
+  ]
+
+  stockwerk = 0
+  for fahrt in fahrten:
+      if fahrt == 'rauf':
+          stockwerk = stockwerk + 1
+      else:
+          stockwerk = stockwerk - 1
+
+  print(stockwerk)
+  ```
+</Solution>
+
+<Solution id="10287963-890c-409c-93d4-463b61381df0" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  fahrten = [
+      'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter',
+      'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf',
+      'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'rauf', 'runter', 'rauf', 'runter',
+      'runter', 'runter', 'runter', 'runter', 'runter', 'rauf', 'runter', 'runter',
+      'rauf', 'runter', 'rauf', 'runter', 'runter', 'runter', 'runter', 'rauf',
+      'rauf', 'runter', 'runter', 'runter', 'rauf', 'runter', 'rauf', 'rauf', 'rauf',
+      'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'rauf', 'runter', 'rauf', 'runter'
+  ]
+
+  stockwerk = 0
+  erste = 0
+  for i in range(len(fahrten)):
+      if fahrten[i] == 'rauf':
+          stockwerk = stockwerk + 1
+      else:
+          stockwerk = stockwerk - 1
+      if stockwerk == -1 and erste == 0:
+          erste = i + 1
+
+  print(erste)
+  ```
+</Solution>
+::::

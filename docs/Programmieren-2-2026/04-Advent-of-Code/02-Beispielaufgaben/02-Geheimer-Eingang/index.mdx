@@ -1,0 +1,160 @@
+---
+page_id: d6c3993a-c39c-4da6-b98e-93ec8f2e1d58
+draft: true
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import Clock from '@tdev/pyodide/clock/src/components/Clock';
+import AdventOfCode, { Star } from '../../components/AdventOfCode';
+import data from '!!raw-loader!./assets/data.py';
+import start from '!!raw-loader!./assets/start.py';
+import loesung1 from '!!raw-loader!./assets/loesung-1.py';
+import loesung2 from '!!raw-loader!./assets/loesung-2.py';
+
+# 🔐 2025, Tag 1: Der geheime Eingang
+
+::::aufgabe[Tag 1: Der geheime Eingang]
+<TaskState id="002a9ee4-e013-41f2-bb25-18162caeb37c" />
+
+<AdventOfCode title="Tag 1: Der geheime Eingang" href="https://adventofcode.com/2025/day/1">
+Die Elfen haben eine gute und eine schlechte Nachricht.
+
+Die gute: Sie haben *Projektmanagement* entdeckt! Damit können sie endlich das alljährliche Weihnachts-Chaos verhindern. Sie wissen jetzt zum Beispiel, dass die Dekoration am Nordpol bald fertig sein muss, damit andere wichtige Arbeiten rechtzeitig starten können.
+
+Die schlechte: Laut ihrer Ressourcenplanung hat *niemand* von ihnen mehr Zeit, den Nordpol zu dekorieren!
+
+Um Weihnachten zu retten, müssen Sie die Dekoration bis zum *12. Dezember* übernehmen.
+
+Sammeln Sie *Sterne* <Star />, indem Sie Rätsel lösen. Jeden Tag gibt es zwei Rätsel; das zweite wird freigeschaltet, sobald Sie das erste gelöst haben. Jedes Rätsel bringt einen Stern. Viel Glück!
+
+---
+
+Sie stehen vor dem geheimen Eingang der Nordpol-Basis und wollen mit dem Dekorieren loslegen. Doch das Passwort wurde offenbar geändert &ndash; Sie kommen nicht hinein. Zum Glück klebt ein Zettel an der Wand:
+
+> «Wegen neuer Sicherheitsvorschriften liegt das Passwort im Tresor unten. Die neue Kombination steht im beigelegten Dokument.»
+
+Der Tresor hat ein Drehrad mit einem Pfeil. Rund um das Rad stehen der Reihe nach die Zahlen `0` bis `99`. Bei jeder Zahl, an der das Rad vorbeikommt, macht es leise *Klick*.
+
+Das beigelegte Dokument (Ihr *Rätsel-Input*) enthält eine Liste von Drehungen, eine pro Zeile:
+
+- Der Buchstabe am Anfang gibt die Richtung an: `L` heisst nach *links* (zu kleineren Zahlen), `R` nach *rechts* (zu grösseren Zahlen).
+- Die Zahl danach gibt an, um wie viele *Klicks* gedreht wird.
+
+Zeigt das Rad z.B. auf `11`, dann zeigt es nach der Drehung `R8` auf `19`. Ein anschliessendes `L19` bringt es auf `0`.
+
+Weil das Rad rund ist, kommt man von `0` mit einem Klick nach links auf `99` &ndash; und von `99` mit einem Klick nach rechts wieder auf `0`. Steht das Rad also auf `5`, zeigt es nach `L10` auf `95`. Ein anschliessendes `R5` bringt es auf `0`.
+
+Zu Beginn zeigt das Rad auf *`50`*.
+
+Jetzt kommt der Haken: Im obligatorischen Sicherheitsseminar haben Sie gelernt, dass der Tresor nur eine Attrappe ist. Das *eigentliche Passwort* ist die Anzahl Male, die das Rad *nach einer Drehung* auf `0` stehen bleibt.
+
+Angenommen, das Dokument enthält folgende Drehungen:
+
+```
+L68
+L30
+R48
+L5
+R60
+L55
+L1
+L99
+R14
+L82
+```
+
+Dann bewegt sich das Rad so:
+
+- Das Rad zeigt zu Beginn auf `50`.
+- `L68` &rarr; zeigt auf `82`.
+- `L30` &rarr; zeigt auf `52`.
+- `R48` &rarr; zeigt auf *`0`*.
+- `L5` &rarr; zeigt auf `95`.
+- `R60` &rarr; zeigt auf `55`.
+- `L55` &rarr; zeigt auf *`0`*.
+- `L1` &rarr; zeigt auf `99`.
+- `L99` &rarr; zeigt auf *`0`*.
+- `R14` &rarr; zeigt auf `14`.
+- `L82` &rarr; zeigt auf `32`.
+
+Das Rad bleibt also *dreimal* auf `0` stehen. Das Passwort für dieses Beispiel ist somit *`3`*.
+
+*Werten Sie die Drehungen in Ihrem Dokument aus. Wie lautet das richtige Passwort?*
+</AdventOfCode>
+
+Im Editor sind zwei Dateien vorbereitet: `demo.txt` mit dem Beispiel aus der Geschichte und `day-01.txt` mit einem Rätsel-Input. Das Programm liest zu Beginn `demo.txt` ein. Funktioniert Ihr Programm für das Beispiel, ändern Sie den Dateinamen zu `day-01.txt`.
+
+Das Drehrad über dem Editor zeigt die Positionen aus der Liste `positionen` an. Im Startcode sind das noch fest eingetragene Positionen für das Beispiel: Ersetzen Sie sie durch Positionen, die Ihr Programm selbst berechnet. Für den richtigen Input mit Tausenden Zeilen setzen Sie `ANIMATION` auf `0`.
+
+:::tip[Tipps zu Teil 1]
+- Mit `raw.splitlines()` erhalten Sie eine Liste mit einem Element pro Zeile, z.B. `['L68', 'L30', 'R48', ...]`.
+- Mit `zeile[0]` erhalten Sie die Richtung, mit `int(zeile[1:])` die Anzahl Klicks (siehe «Einzelne Zeichen und Teile eines Strings» in der [Vorbereitung](../01-Vorbereitung/index.mdx)).
+- Dass das Rad nach `99` wieder bei `0` beginnt, erreichen Sie mit dem Modulo-Operator `%`.
+:::
+
+<Clock clockId="aoc-2025-01-teil-1" ticks={100} majorTickEvery={10} hideHours hideMinutes />
+
+<CodeBlock language="py" showLineNumbers metastring="live_pyo id=32111e0f-5b52-456b-8186-027794c25793 title=day--01--teil--1.py">
+    {`${data}\n### PRE\n${start}`}
+</CodeBlock>
+
+Passwort:
+
+<String id="ce85d7d2-8be8-4489-b81e-c8ddb6d2459d" solution="1034" />
+
+<AdventOfCode title="Teil 2" href="https://adventofcode.com/2025/day/1#part2">
+Sie sind sicher, dass das Passwort stimmt &ndash; aber die Tür geht nicht auf. Sie klopfen, doch niemand öffnet. Während Sie nachdenken, bauen Sie einen Schneemann.
+
+Beim Rollen der Schneekugeln finden Sie ein weiteres Dokument, das wohl in den Schnee gefallen ist:
+
+> «Wegen noch neuerer Sicherheitsvorschriften ist bis auf Weiteres die Passwort-Methode `0x434C49434B` zu verwenden.»
+
+Aus dem Seminar wissen Sie: Bei der Methode `0x434C49434B` wird gezählt, wie oft das Rad bei *irgendeinem Klick* auf `0` zeigt &ndash; egal, ob das *während* einer Drehung oder an ihrem *Ende* passiert.
+
+Mit denselben Drehungen wie oben zeigt das Rad nun ein paar Mal öfter auf `0`:
+
+- Das Rad zeigt zu Beginn auf `50`.
+- `L68` &rarr; zeigt auf `82`; *unterwegs* zeigt es einmal auf `0`.
+- `L30` &rarr; zeigt auf `52`.
+- `R48` &rarr; zeigt auf *`0`*.
+- `L5` &rarr; zeigt auf `95`.
+- `R60` &rarr; zeigt auf `55`; *unterwegs* zeigt es einmal auf `0`.
+- `L55` &rarr; zeigt auf *`0`*.
+- `L1` &rarr; zeigt auf `99`.
+- `L99` &rarr; zeigt auf *`0`*.
+- `R14` &rarr; zeigt auf `14`.
+- `L82` &rarr; zeigt auf `32`; *unterwegs* zeigt es einmal auf `0`.
+
+Das Rad bleibt also dreimal am Ende einer Drehung auf `0` stehen und zeigt dreimal zusätzlich während einer Drehung auf `0`. Das neue Passwort für dieses Beispiel ist somit *`6`*.
+
+Aufgepasst: Steht das Rad auf `50`, zeigt es bei einer einzigen Drehung `R1000` *zehnmal* auf `0`, bevor es wieder bei `50` landet!
+
+*Wie lautet das Passwort mit der Methode `0x434C49434B`?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Am einfachsten drehen Sie das Rad Klick für Klick: Bei `R48` bewegen Sie es also 48-mal um eine Stelle nach rechts und prüfen nach jedem Klick, ob es auf `0` zeigt.
+:::
+
+<Clock clockId="aoc-2025-01-teil-2" ticks={100} majorTickEvery={10} hideHours hideMinutes />
+
+<CodeBlock language="py" showLineNumbers metastring="live_pyo id=f1a3208a-4bbe-4bec-9f88-1ebad157d6d8 title=day--01--teil--2.py">
+    {`${data}\n### PRE\n${start.replace('aoc-2025-01-teil-1', 'aoc-2025-01-teil-2')}`}
+</CodeBlock>
+
+Passwort mit der Methode `0x434C49434B`:
+
+<String id="f08065c4-1dfe-4093-a28a-4a352230581b" solution="6166" />
+
+<Solution id="131c80a5-1486-4374-884b-69bccbc0db66" title="Lösung Teil 1">
+<CodeBlock language="py" showLineNumbers metastring="live_pyo readonly slim">
+    {`${data}\n### PRE\n${loesung1}`}
+</CodeBlock>
+</Solution>
+
+<Solution id="61d445ad-9df3-45d9-89b3-744f49356320" title="Lösung Teil 2">
+<CodeBlock language="py" showLineNumbers metastring="live_pyo readonly slim">
+    {`${data}\n### PRE\n${loesung2}`}
+</CodeBlock>
+</Solution>
+::::

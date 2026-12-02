@@ -1,0 +1,160 @@
+---
+page_id: 2a39ed49-8d44-4177-9d0d-823483c054df
+draft: true
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import Grid from '@tdev/pyodide/grid/src/components/Grid';
+import AdventOfCode from '../../components/AdventOfCode';
+import data from '!!raw-loader!./assets/data.py';
+import start from '!!raw-loader!./assets/start.py';
+import loesung1 from '!!raw-loader!./assets/loesung-1.py';
+import loesung2 from '!!raw-loader!./assets/loesung-2.py';
+
+# 🧻 2025, Tag 4: Die Druckerei
+
+::::aufgabe[Tag 4: Die Druckerei]
+<TaskState id="af684680-7b6f-4382-a8a0-5869c3e8e099" />
+
+<AdventOfCode title="Tag 4: Die Druckerei" href="https://adventofcode.com/2025/day/4">
+Weil die Aufzüge nicht funktionieren, fahren Sie mit der Rolltreppe hinunter in die Druckerei. Hier bereitet man sich eindeutig auf Weihnachten vor: Überall stehen grosse *Papierrollen*, und in der Ecke steht sogar ein riesiger Drucker (für die wirklich grossen Druckaufträge).
+
+Dekorieren wird hier einfach &ndash; die Elfen können ihre Dekoration selbst drucken. Was Sie wirklich brauchen, ist ein Weg, um tiefer in die Nordpol-Basis vorzudringen, solange die Aufzüge ausser Betrieb sind.
+
+«Vielleicht können wir da helfen», meint einer der Elfen, als Sie um Hilfe bitten. «Wir sind ziemlich sicher, dass hinter der hinteren Wand die Cafeteria liegt. Wenn wir die Wand durchbrechen könnten, kämen Sie weiter. Schade nur, dass alle unsere Gabelstapler damit beschäftigt sind, die grossen Papierrollen herumzufahren.»
+
+Wenn Sie die Arbeit der Gabelstapler optimieren, hätten diese vielleicht Zeit, die Wand zu durchbrechen.
+
+Die Papierrollen (`@`) stehen auf einem grossen Raster. Die Elfen haben sogar einen praktischen Plan (Ihr *Rätsel-Input*), auf dem eingezeichnet ist, wo alles steht. Zum Beispiel:
+
+```
+..@@.@@@@.
+@@@.@.@.@@
+@@@@@.@.@@
+@.@@@@..@.
+@@.@@@@.@@
+.@@@@@@@.@
+.@.@.@.@@@
+@.@@@.@@@@
+.@@@@@@@@.
+@.@.@@@.@.
+```
+
+Ein Gabelstapler kommt nur an eine Papierrolle heran, wenn auf den *acht benachbarten Feldern* (waagrecht, senkrecht und diagonal) *weniger als vier* Papierrollen stehen. Wenn Sie herausfinden, welche Rollen zugänglich sind, verbringen die Gabelstapler weniger Zeit mit Suchen und mehr Zeit damit, die Wand zur Cafeteria einzureissen.
+
+In diesem Beispiel sind *`13`* Papierrollen für einen Gabelstapler zugänglich (mit `x` markiert):
+
+```
+..xx.xx@x.
+x@@.@.@.@@
+@@@@@.x.@@
+@.@@@@..@.
+x@.@@@@.@x
+.@@@@@@@.@
+.@.@.@.@@@
+x.@@@.@@@@
+.@@@@@@@@.
+x.x.@@@.x.
+```
+
+*Werten Sie Ihren vollständigen Plan aus. Wie viele Papierrollen sind für einen Gabelstapler zugänglich?*
+</AdventOfCode>
+
+Im Editor sind zwei Dateien vorbereitet: `demo.txt` mit dem Beispiel aus der Geschichte und `day-04.txt` mit einem Rätsel-Input. Das Programm liest zu Beginn `demo.txt` ein. Funktioniert Ihr Programm für das Beispiel, ändern Sie den Dateinamen zu `day-04.txt`.
+
+Über dem Editor zeigt ein Gitter den Plan an: Gelbe Felder sind Papierrollen. Mit `show(plan)` stellen Sie einen Plan dar. Im Startcode entfernt eine Schleife zur Demonstration zufällig ein paar Rollen. Diesen Teil ersetzen Sie durch Ihre eigene Lösung.
+
+:::tip[Tipps zu Teil 1]
+- Mit `raw.splitlines()` erhalten Sie eine Liste von Zeilen, also einen Plan. Mit `plan[zeile][spalte]` fragen Sie ein einzelnes Feld ab (siehe «Gitter und Karten» in der [Vorbereitung](../01-Vorbereitung/index.mdx)).
+- Die acht Nachbarn eines Feldes liegen um höchstens eine Zeile und eine Spalte verschoben. Mit zwei Schleifen über die Verschiebungen `-1`, `0` und `1` besuchen Sie alle Nachbarn. Die Verschiebung `0`, `0` ist das Feld selbst und zählt nicht.
+- Achtung am Rand: Prüfen Sie, ob ein Nachbarfeld überhaupt im Plan liegt, bevor Sie darauf zugreifen. Ein negativer Index wie `plan[-1]` ist in Python erlaubt und liefert die **letzte** Zeile. Das wäre hier falsch!
+:::
+
+<Grid gridId="aoc-2025-04-teil-1" />
+
+<CodeBlock language="py" showLineNumbers metastring="live_pyo id=4389e097-f814-4b3d-84de-d50826b4a7b4 title=day--04--teil--1.py">
+    {`${data}\n### PRE\n${start}`}
+</CodeBlock>
+
+Anzahl zugängliche Rollen:
+
+<String id="0e689ef3-c41c-43a9-b0e8-f627fe1d0d0d" solution="1553" />
+
+<AdventOfCode title="Teil 2" href="https://adventofcode.com/2025/day/4#part2">
+Jetzt brauchen die Elfen nur noch Hilfe, um an möglichst viel Papier heranzukommen.
+
+Sobald ein Gabelstapler an eine Papierrolle herankommt, kann diese *entfernt* werden. Ist eine Rolle entfernt, kommen die Gabelstapler vielleicht an weitere Rollen heran, die dann ebenfalls entfernt werden können. Wie viele Papierrollen können die Elfen insgesamt entfernen, wenn sie diesen Vorgang immer wiederholen?
+
+Mit demselben Beispiel wie oben lassen sich die Rollen zum Beispiel so entfernen. Ein `x` markiert eine Rolle, die gerade entfernt wird:
+
+```
+13 Rollen entfernen:    12 Rollen entfernen:    7 Rollen entfernen:
+..xx.xx@x.              .......x..              ..........
+x@@.@.@.@@              .@@.x.x.@x              .x@.....x.
+@@@@@.x.@@              x@@@@...@@              .@@@@...xx
+@.@@@@..@.              x.@@@@..x.              ..@@@@....
+x@.@@@@.@x              .@.@@@@.x.              .x.@@@@...
+.@@@@@@@.@              .x@@@@@@.x              ..@@@@@@..
+.@.@.@.@@@              .x.@.@.@@@              ...@.@.@@x
+x.@@@.@@@@              ..@@@.@@@@              ..@@@.@@@@
+.@@@@@@@@.              .x@@@@@@@.              ..x@@@@@@.
+x.x.@@@.x.              ....@@@...              ....@@@...
+
+5 Rollen entfernen:     2 Rollen entfernen:     1 Rolle entfernen:
+..........              ..........              ..........
+..x.......              ..........              ..........
+.x@@@.....              ..x@@.....              ...@@.....
+..@@@@....              ..@@@@....              ..x@@@....
+...@@@@...              ...@@@@...              ...@@@@...
+..x@@@@@..              ...@@@@@..              ...@@@@@..
+...@.@.@@.              ...@.@.@@.              ...@.@.@@.
+..x@@.@@@x              ...@@.@@@.              ...@@.@@@.
+...@@@@@@.              ...@@@@@x.              ...@@@@@..
+....@@@...              ....@@@...              ....@@@...
+
+1 Rolle entfernen:      1 Rolle entfernen:      1 Rolle entfernen:
+..........              ..........              ..........
+..........              ..........              ..........
+...x@.....              ....x.....              ..........
+...@@@....              ...@@@....              ...x@@....
+...@@@@...              ...@@@@...              ...@@@@...
+...@@@@@..              ...@@@@@..              ...@@@@@..
+...@.@.@@.              ...@.@.@@.              ...@.@.@@.
+...@@.@@@.              ...@@.@@@.              ...@@.@@@.
+...@@@@@..              ...@@@@@..              ...@@@@@..
+....@@@...              ....@@@...              ....@@@...
+```
+
+Hören Sie auf, sobald kein Gabelstapler mehr an eine Papierrolle herankommt. In diesem Beispiel können insgesamt *`43`* Papierrollen entfernt werden.
+
+*Beginnen Sie wieder mit dem ursprünglichen Plan. Wie viele Papierrollen können die Elfen mit ihren Gabelstaplern insgesamt entfernen?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+- Strings kann man nicht verändern. Damit Sie Rollen entfernen können, wandeln Sie jede Zeile mit `list(zeile)` in eine Liste von Zeichen um. Dann können Sie mit `plan[zeile][spalte] = '.'` eine Rolle entfernen.
+- Wiederholen Sie das Suchen und Entfernen mit einer `while`-Schleife, bis keine Rolle mehr zugänglich ist.
+- Rufen Sie nach jeder Runde `show(plan)` auf. So sehen Sie im Gitter, wie die Papierrollen von aussen nach innen abgebaut werden. Für den richtigen Input lohnt es sich, `ANIMATION` zu verkleinern.
+:::
+
+<Grid gridId="aoc-2025-04-teil-2" />
+
+<CodeBlock language="py" showLineNumbers metastring="live_pyo id=44a862af-a076-4d2c-a324-e09209209730 title=day--04--teil--2.py">
+    {`${data}\n### PRE\n${start.replace('aoc-2025-04-teil-1', 'aoc-2025-04-teil-2')}`}
+</CodeBlock>
+
+Anzahl entfernte Rollen:
+
+<String id="c8f542b0-e707-4a78-b5eb-319fab366e2a" solution="8442" />
+
+<Solution id="e905daf4-3b16-42eb-ae24-40ced1366eb6" title="Lösung Teil 1">
+<CodeBlock language="py" showLineNumbers metastring="live_pyo readonly slim">
+    {`${data}\n### PRE\n${loesung1}`}
+</CodeBlock>
+</Solution>
+
+<Solution id="a6fab175-d5db-4307-b2fa-5e278906d18a" title="Lösung Teil 2">
+<CodeBlock language="py" showLineNumbers metastring="live_pyo readonly slim">
+    {`${data}\n### PRE\n${loesung2}`}
+</CodeBlock>
+</Solution>
+::::

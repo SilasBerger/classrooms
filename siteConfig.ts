@@ -2,6 +2,8 @@
 // Use it to override or extend your app configuration.
 
 import { SiteConfigProvider } from '@tdev/siteConfig/siteConfig';
+import type { PluginOptions as PyodidePluginOptions } from '@tdev/pyodide-code/plugin';
+import path from 'node:path';
 import { DevDocsNavbarItem } from './navbarItems';
 import {
     accountSwitcher,
@@ -162,7 +164,18 @@ const getSiteConfig: SiteConfigProvider = () => {
                 DIRECTUS_URL
             })
         },
-        plugins: [brythonCodePluginConfig, require.resolve('@tdev/pyodide-code/plugin')],
+        plugins: [
+            brythonCodePluginConfig,
+            [
+                require.resolve('@tdev/pyodide-code/plugin'),
+                {
+                    extensions: [
+                        path.join(__dirname, 'website/pyodide/clock'),
+                        path.join(__dirname, 'website/pyodide/grid')
+                    ]
+                } satisfies PyodidePluginOptions
+            ]
+        ],
         docs: {
             ...ADMONITION_CONFIG,
             versions: VERSIONS,

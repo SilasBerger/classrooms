@@ -1,0 +1,146 @@
+---
+page_id: c8b80993-9af0-4148-a097-0def625d89cd
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 3: Feenstaub
+
+::::aufgabe[Rätsel 3: Feenstaub]
+<TaskState id="4184b59d-6aef-4863-bcdf-d3900acdb77c" />
+
+<AdventOfCode title="Rätsel 3: Feenstaub">
+Der Schlitten des Weihnachtsmanns fliegt mit *Feenstaub*. Wie viel Feenstaub es braucht, hängt von der Masse der Geschenksäcke ab.
+
+Für einen Sack mit einer bestimmten Masse rechnen die Elfen so: Masse durch `3` teilen, das Ergebnis *abrunden* und dann `2` abziehen. Das Ergebnis ist die Anzahl Einheiten Feenstaub für diesen Sack.
+
+Beispiele:
+
+- Masse `12`: `12 / 3 = 4`, minus `2` ergibt `2` Einheiten.
+- Masse `14`: `14 / 3 = 4.67`, abgerundet `4`, minus `2` ergibt `2` Einheiten.
+- Masse `1969`: `654` Einheiten.
+- Masse `100756`: `33583` Einheiten.
+
+*Wie viele Einheiten Feenstaub braucht es für alle Säcke zusammen?*
+</AdventOfCode>
+
+Der Rätsel-Input ist die Liste `massen` mit der Masse jedes Geschenksacks. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipps zu Teil 1]
+- Bei der Ganzzahldivision `//` wird automatisch abgerundet.
+- Schreiben Sie eine Funktion `feenstaub(masse)`, die den Feenstaub für **einen** Sack zurückgibt. Testen Sie sie mit den Beispielen, z.B. muss `print(feenstaub(1969))` die Zahl `654` ausgeben.
+:::
+
+```py live_py id=5cd0995e-f3c6-4e3c-b01b-e7c54dece85c
+massen = [
+    105194, 78323, 81346, 96755, 96320, 119714, 122223, 140618, 143204, 78406, 92365, 65395,
+    134020, 54354, 95541, 91910, 92649, 111790, 83630, 72482, 147195, 79483, 141787, 77700, 67064,
+    95388, 101226, 112400, 62472, 57463, 83941, 139623, 69682, 61148, 128375, 53277, 96134, 73593,
+    114288, 64845, 110833, 136305, 84588, 77017, 118215, 84189, 119080, 109316, 63321, 143646,
+    135926, 84831, 95167, 113354, 112498, 99266, 55234, 127938, 112729, 80335, 137743, 143469,
+    54632, 143161, 66570, 147603, 132247, 65405, 106086, 95881, 66862, 104789, 118240, 101197,
+    51003, 95221, 68375, 122313, 56927, 57822, 68724, 88459, 138439, 78512, 112785, 65942, 89155,
+    136823, 87902, 60259, 133120, 78542, 84180, 145069, 93212, 85897, 54801, 111416, 145424, 83158
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Feenstaub für alle Säcke:
+
+<String id="ec5bfbf1-749c-41d8-b842-411dc63c8910" solution="3241259" />
+
+<AdventOfCode title="Teil 2">
+Der Elf an der Feenstaub-Tankstelle schüttelt den Kopf: «Feenstaub ist auch nicht gewichtslos!»
+
+Auch der Feenstaub hat eine Masse und braucht damit selbst wieder Feenstaub. Dieser braucht wiederum Feenstaub, und so weiter. Rechnen Sie deshalb für jede Menge Feenstaub mit derselben Formel weiter, bis das Ergebnis `0` oder negativ ist. Ein Ergebnis von `0` oder weniger zählt nicht mehr dazu.
+
+Beispiele:
+
+- Masse `14`: `2` Einheiten. Für diese `2` Einheiten bräuchte es `2 // 3 - 2 = -2` Einheiten, das zählt nicht. Total `2`.
+- Masse `1969`: `654 + 216 + 70 + 21 + 5 = 966` Einheiten.
+- Masse `100756`: `33583 + 11192 + 3728 + 1240 + 411 + 135 + 43 + 12 + 2 = 50346` Einheiten.
+
+*Wie viel Feenstaub braucht es für alle Säcke zusammen, wenn auch die Masse des Feenstaubs berücksichtigt wird?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Schreiben Sie eine zweite Funktion `feenstaub_total(masse)`. Darin berechnen Sie mit einer `while`-Schleife immer wieder `feenstaub(...)` von der letzten Menge, solange das Ergebnis grösser als `0` ist, und zählen alles zusammen.
+:::
+
+```py live_py id=68b881cd-dfe3-41cd-a84c-1e441941b0c9
+massen = [
+    105194, 78323, 81346, 96755, 96320, 119714, 122223, 140618, 143204, 78406, 92365, 65395,
+    134020, 54354, 95541, 91910, 92649, 111790, 83630, 72482, 147195, 79483, 141787, 77700, 67064,
+    95388, 101226, 112400, 62472, 57463, 83941, 139623, 69682, 61148, 128375, 53277, 96134, 73593,
+    114288, 64845, 110833, 136305, 84588, 77017, 118215, 84189, 119080, 109316, 63321, 143646,
+    135926, 84831, 95167, 113354, 112498, 99266, 55234, 127938, 112729, 80335, 137743, 143469,
+    54632, 143161, 66570, 147603, 132247, 65405, 106086, 95881, 66862, 104789, 118240, 101197,
+    51003, 95221, 68375, 122313, 56927, 57822, 68724, 88459, 138439, 78512, 112785, 65942, 89155,
+    136823, 87902, 60259, 133120, 78542, 84180, 145069, 93212, 85897, 54801, 111416, 145424, 83158
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Feenstaub für alle Säcke inklusive Feenstaub:
+
+<String id="c17e481a-8b66-4542-9fee-3f8f47a287b8" solution="4859014" />
+
+<Solution id="c44bc022-2628-4646-8918-3674dff96e16" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  massen = [
+      105194, 78323, 81346, 96755, 96320, 119714, 122223, 140618, 143204, 78406, 92365, 65395,
+      134020, 54354, 95541, 91910, 92649, 111790, 83630, 72482, 147195, 79483, 141787, 77700, 67064,
+      95388, 101226, 112400, 62472, 57463, 83941, 139623, 69682, 61148, 128375, 53277, 96134, 73593,
+      114288, 64845, 110833, 136305, 84588, 77017, 118215, 84189, 119080, 109316, 63321, 143646,
+      135926, 84831, 95167, 113354, 112498, 99266, 55234, 127938, 112729, 80335, 137743, 143469,
+      54632, 143161, 66570, 147603, 132247, 65405, 106086, 95881, 66862, 104789, 118240, 101197,
+      51003, 95221, 68375, 122313, 56927, 57822, 68724, 88459, 138439, 78512, 112785, 65942, 89155,
+      136823, 87902, 60259, 133120, 78542, 84180, 145069, 93212, 85897, 54801, 111416, 145424, 83158
+  ]
+  ### PRE
+  def feenstaub(masse):
+      return masse // 3 - 2
+
+  total = 0
+  for masse in massen:
+      total = total + feenstaub(masse)
+
+  print(total)
+  ```
+</Solution>
+
+<Solution id="185f9fd4-4cee-4512-98e5-3e1f24c9b3f8" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  massen = [
+      105194, 78323, 81346, 96755, 96320, 119714, 122223, 140618, 143204, 78406, 92365, 65395,
+      134020, 54354, 95541, 91910, 92649, 111790, 83630, 72482, 147195, 79483, 141787, 77700, 67064,
+      95388, 101226, 112400, 62472, 57463, 83941, 139623, 69682, 61148, 128375, 53277, 96134, 73593,
+      114288, 64845, 110833, 136305, 84588, 77017, 118215, 84189, 119080, 109316, 63321, 143646,
+      135926, 84831, 95167, 113354, 112498, 99266, 55234, 127938, 112729, 80335, 137743, 143469,
+      54632, 143161, 66570, 147603, 132247, 65405, 106086, 95881, 66862, 104789, 118240, 101197,
+      51003, 95221, 68375, 122313, 56927, 57822, 68724, 88459, 138439, 78512, 112785, 65942, 89155,
+      136823, 87902, 60259, 133120, 78542, 84180, 145069, 93212, 85897, 54801, 111416, 145424, 83158
+  ]
+  ### PRE
+  def feenstaub(masse):
+      return masse // 3 - 2
+
+  def feenstaub_total(masse):
+      total = 0
+      menge = feenstaub(masse)
+      while menge > 0:
+          total = total + menge
+          menge = feenstaub(menge)
+      return total
+
+  total = 0
+  for masse in massen:
+      total = total + feenstaub_total(masse)
+
+  print(total)
+  ```
+</Solution>
+::::

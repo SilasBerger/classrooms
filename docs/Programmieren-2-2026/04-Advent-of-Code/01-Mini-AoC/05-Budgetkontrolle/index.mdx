@@ -1,0 +1,107 @@
+---
+page_id: e1b18dba-2cab-4162-92ad-4a6ffcce7f43
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 5: Die Budgetkontrolle
+
+::::aufgabe[Rätsel 5: Die Budgetkontrolle]
+<TaskState id="7b6292f7-281b-49f0-b16e-fa6d4358c878" />
+
+<AdventOfCode title="Rätsel 5: Die Budgetkontrolle">
+Die Buchhaltungs-Elfen prüfen die Ausgaben der Werkstatt. Dabei ist ihnen etwas aufgefallen: In der Liste gibt es genau *zwei* Einträge, die zusammen genau `2026` ergeben. Das ist verdächtig!
+
+Finden Sie die beiden Einträge und multiplizieren Sie sie miteinander.
+
+Beispiel: In der Liste `[1727, 979, 372, 299, 675, 1456]` ergeben `1727` und `299` zusammen `2026`. Ihr Produkt ist `1727 * 299 = 516373`.
+
+*Was ergibt das Produkt der beiden Einträge?*
+</AdventOfCode>
+
+Der Rätsel-Input ist die Liste `ausgaben`. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipp zu Teil 1]
+Sie müssen jeden Eintrag mit jedem anderen Eintrag kombinieren. Das geht mit zwei verschachtelten Schleifen über die Indizes `i` und `j`. Damit Sie einen Eintrag nicht mit sich selbst kombinieren, lassen Sie die innere Schleife erst beim nächsten Index starten: `for j in range(i + 1, len(ausgaben))`.
+:::
+
+```py live_py id=d86e61fe-9257-4651-8d3e-c3ae98791107
+ausgaben = [
+    483, 1549, 1150, 1436, 1240, 1876, 1156, 1311, 1909, 1222, 1865, 1126, 1345, 1825, 1118, 1411,
+    1620, 1629, 1961, 1578, 1351, 1094, 1870, 1184, 1726, 1215, 1135, 1166, 1089, 1249, 1361, 1614,
+    1090, 1458, 1258, 1101, 1696, 1326, 1672, 1474, 1104, 1684, 1675, 1077, 1590, 1400, 1594, 1583,
+    1607, 1276, 1728, 1467, 1080, 1091, 1079, 1459, 1434, 1609, 715, 1759, 1975, 1506, 1603, 1122,
+    1625, 1538, 1068, 1404, 1256, 1129, 1177, 1663, 1574, 931, 1494, 1626, 612, 1464, 1093, 1600
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Produkt der beiden Einträge:
+
+<String id="bbf70c35-a6fa-433c-96cd-7cc037ae692c" solution="937365" />
+
+<AdventOfCode title="Teil 2">
+Die Buchhaltungs-Elfen sind noch nicht zufrieden. Es gibt nämlich auch genau *drei* Einträge, die zusammen genau `2026` ergeben.
+
+Beispiel: In der Liste von oben ergeben `979`, `372` und `675` zusammen `2026`. Ihr Produkt ist `979 * 372 * 675 = 245826900`.
+
+*Was ergibt das Produkt der drei Einträge?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Mit einer dritten verschachtelten Schleife (Index `k`) können Sie drei Einträge kombinieren.
+:::
+
+```py live_py id=b8bc4d1d-da1e-4fd5-81d2-0c30e4b1e68e
+ausgaben = [
+    483, 1549, 1150, 1436, 1240, 1876, 1156, 1311, 1909, 1222, 1865, 1126, 1345, 1825, 1118, 1411,
+    1620, 1629, 1961, 1578, 1351, 1094, 1870, 1184, 1726, 1215, 1135, 1166, 1089, 1249, 1361, 1614,
+    1090, 1458, 1258, 1101, 1696, 1326, 1672, 1474, 1104, 1684, 1675, 1077, 1590, 1400, 1594, 1583,
+    1607, 1276, 1728, 1467, 1080, 1091, 1079, 1459, 1434, 1609, 715, 1759, 1975, 1506, 1603, 1122,
+    1625, 1538, 1068, 1404, 1256, 1129, 1177, 1663, 1574, 931, 1494, 1626, 612, 1464, 1093, 1600
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Produkt der drei Einträge:
+
+<String id="71a47d7e-1f3a-46ab-bf41-ac332029a583" solution="275199876" />
+
+<Solution id="a331b584-ea65-45bb-986b-08c4aab8ed24" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  ausgaben = [
+      483, 1549, 1150, 1436, 1240, 1876, 1156, 1311, 1909, 1222, 1865, 1126, 1345, 1825, 1118, 1411,
+      1620, 1629, 1961, 1578, 1351, 1094, 1870, 1184, 1726, 1215, 1135, 1166, 1089, 1249, 1361, 1614,
+      1090, 1458, 1258, 1101, 1696, 1326, 1672, 1474, 1104, 1684, 1675, 1077, 1590, 1400, 1594, 1583,
+      1607, 1276, 1728, 1467, 1080, 1091, 1079, 1459, 1434, 1609, 715, 1759, 1975, 1506, 1603, 1122,
+      1625, 1538, 1068, 1404, 1256, 1129, 1177, 1663, 1574, 931, 1494, 1626, 612, 1464, 1093, 1600
+  ]
+  ### PRE
+  for i in range(len(ausgaben)):
+      for j in range(i + 1, len(ausgaben)):
+          if ausgaben[i] + ausgaben[j] == 2026:
+              print(ausgaben[i] * ausgaben[j])
+  ```
+</Solution>
+
+<Solution id="5e302997-11e5-4047-a25a-82c8cd3c1a0d" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  ausgaben = [
+      483, 1549, 1150, 1436, 1240, 1876, 1156, 1311, 1909, 1222, 1865, 1126, 1345, 1825, 1118, 1411,
+      1620, 1629, 1961, 1578, 1351, 1094, 1870, 1184, 1726, 1215, 1135, 1166, 1089, 1249, 1361, 1614,
+      1090, 1458, 1258, 1101, 1696, 1326, 1672, 1474, 1104, 1684, 1675, 1077, 1590, 1400, 1594, 1583,
+      1607, 1276, 1728, 1467, 1080, 1091, 1079, 1459, 1434, 1609, 715, 1759, 1975, 1506, 1603, 1122,
+      1625, 1538, 1068, 1404, 1256, 1129, 1177, 1663, 1574, 931, 1494, 1626, 612, 1464, 1093, 1600
+  ]
+  ### PRE
+  for i in range(len(ausgaben)):
+      for j in range(i + 1, len(ausgaben)):
+          for k in range(j + 1, len(ausgaben)):
+              if ausgaben[i] + ausgaben[j] + ausgaben[k] == 2026:
+                  print(ausgaben[i] * ausgaben[j] * ausgaben[k])
+  ```
+</Solution>
+::::

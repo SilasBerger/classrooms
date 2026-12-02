@@ -1,0 +1,104 @@
+---
+page_id: e4967765-1279-45c7-8d7b-ff64894ea6a4
+---
+
+# Vorbereitung
+Die wichtigsten Konzepte für den Advent of Code haben Sie bereits in der [Vorbereitung der Beispielaufgaben](../../02-Beispielaufgaben/01-Vorbereitung/index.mdx) kennengelernt: Dateien einlesen, Strings in Zahlen umwandeln, Index und Slicing bei Strings sowie Gitter und Karten. Hier kommen noch zwei Dinge dazu, die Sie bei fast jedem Rätsel brauchen werden.
+
+## Strings zerlegen
+:::insight[`split()`]
+Oft stehen mehrere Werte in einer Zeile. Mit `.split()` zerlegen wir einen String an den Leerzeichen in eine Liste. In den Klammern können wir auch ein anderes Trennzeichen angeben:
+
+```py live_py slim
+zeile = '3 14 15'
+teile = zeile.split()
+print(teile)
+
+zeile = '2x3x4'
+masse = zeile.split('x')
+print(masse)
+print(int(masse[0]) * int(masse[1]) * int(masse[2]))
+```
+:::
+
+::::aufgabe[Geschenkpapier mit `split()`]
+<TaskState id="e4865bd6-d736-441a-98e3-7c765e604bbd" />
+Die Elfen packen Geschenke ein. Die Masse jeder Schachtel stehen als Text in der Form `'2x3x4'` (Länge `x` Breite `x` Höhe), so wie im echten Advent of Code.
+
+Für eine Schachtel braucht es so viel Papier, wie sie Oberfläche hat (`2*l*b + 2*b*h + 2*h*l`), plus die kleinste Seitenfläche als Reserve. Für die Schachtel `'2x3x4'` sind das `52 + 6 = 58` dm².
+
+Wie viel Geschenkpapier braucht es für alle Schachteln in der Liste `schachteln`?
+
+:::tip[Tipp]
+Zerlegen Sie jeden Text mit `split('x')` und wandeln Sie die drei Teile mit `int()` in Zahlen um. Für die kleinste Seitenfläche hilft die eingebaute Funktion `min()`: `min(6, 12, 8)` ergibt `6`.
+:::
+
+```py live_py id=00e99e2e-b05b-4ff3-a4f8-230475135c73
+schachteln = ['2x3x4', '1x1x10', '4x7x2', '12x5x9', '3x3x3', '10x2x6', '8x8x1', '5x11x4']
+
+# Ihr Code ab hier...
+```
+
+Geschenkpapier für alle Schachteln (in dm²):
+
+<String id="9e41a3f5-da09-458a-909b-147cd0bd628a" solution="1365" />
+
+<Solution id="3c54010b-2944-4623-aa92-82ca378d615d">
+  ```py live_py readonly slim
+  schachteln = ['2x3x4', '1x1x10', '4x7x2', '12x5x9', '3x3x3', '10x2x6', '8x8x1', '5x11x4']
+
+  total = 0
+  for schachtel in schachteln:
+      teile = schachtel.split('x')
+      l = int(teile[0])
+      b = int(teile[1])
+      h = int(teile[2])
+      total = total + 2 * l * b + 2 * b * h + 2 * h * l + min(l * b, b * h, h * l)
+
+  print(total)
+  ```
+</Solution>
+::::
+
+## Nützliche Funktionen
+:::insight[Eingebaute Funktionen für Listen]
+Python bringt einige Funktionen mit, die Ihnen viel Arbeit abnehmen:
+
+```py live_py slim
+zahlen = [5, 3, 8, 1]
+
+print(sum(zahlen))      # Summe aller Elemente
+print(max(zahlen))      # grösstes Element
+print(min(zahlen))      # kleinstes Element
+print(sorted(zahlen))   # sortierte Kopie der Liste
+print(8 in zahlen)      # kommt 8 in der Liste vor?
+print(abs(3 - 8))       # Betrag (Abstand, immer positiv)
+```
+:::
+
+`min()` und `max()` funktionieren auch mit mehreren einzelnen Werten: `min(6, 12, 8)` ergibt `6`.
+
+::::aufgabe[Die drei Spitzenreiter]
+<TaskState id="4360a842-880f-4782-9476-8240e82a719c" />
+In der Liste `kalorien` steht, wie viele Kalorien jeder Elf als Snack dabeihat. Wie viele Kalorien haben die drei Elfen mit den meisten Kalorien zusammen dabei? Mit `sorted()`, Slicing und `sum()` geht das in einer einzigen Zeile!
+
+```py live_py id=bc9a4d69-f2ca-49e1-a504-f2c5097bfe52
+kalorien = [6000, 4000, 11000, 24000, 10000, 17500, 9800, 21300, 15200, 8700, 19900, 12400]
+
+# Ihr Code ab hier...
+```
+
+Kalorien der drei Spitzenreiter:
+
+<String id="31f4c5e9-0f7d-4b27-8709-a7417d2e7425" solution="65200" />
+
+<Solution id="4b551344-9dec-475c-87f5-4b93a524f9a7">
+  ```py live_py readonly slim
+  kalorien = [6000, 4000, 11000, 24000, 10000, 17500, 9800, 21300, 15200, 8700, 19900, 12400]
+
+  print(sum(sorted(kalorien)[-3:]))
+  ```
+
+  `sorted(kalorien)` sortiert die Liste aufsteigend, `[-3:]` nimmt die letzten drei Elemente (also die drei grössten) und `sum()` zählt sie zusammen.
+</Solution>
+::::

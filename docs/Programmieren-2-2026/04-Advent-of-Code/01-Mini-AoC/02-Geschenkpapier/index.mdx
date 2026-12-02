@@ -1,0 +1,188 @@
+---
+page_id: 2831cdd0-90c7-43c8-a0d5-332c12dff46f
+draft: true
+---
+
+import AdventOfCode from '../../components/AdventOfCode';
+
+# Rätsel 2: Geschenkpapier
+
+::::aufgabe[Rätsel 2: Geschenkpapier]
+<TaskState id="c5fb0f3d-47c4-4cee-96d1-b779391fac75" />
+
+<AdventOfCode title="Rätsel 2: Geschenkpapier">
+In der Verpackungsabteilung geht das Geschenkpapier aus. Die Elfen müssen eine Nachbestellung aufgeben, aber wie viel Papier brauchen sie?
+
+Alle Geschenke sind in quaderförmigen Schachteln verpackt. Von jeder Schachtel kennen die Elfen die *Länge* `l`, die *Breite* `b` und die *Höhe* `h` (in Dezimetern). Für eine Schachtel braucht es so viel Papier, wie ihre Oberfläche gross ist: `2*l*b + 2*b*h + 2*h*l`. Weil die Elfen beim Einpacken nie ganz genau arbeiten, braucht es zusätzlich noch etwas Reserve, und zwar so viel, wie die *kleinste Seitenfläche* der Schachtel gross ist.
+
+Beispiele:
+
+- Schachtel `2` × `3` × `4`: Die Oberfläche ist `2*6 + 2*12 + 2*8 = 52`. Die kleinste Seitenfläche ist `2*3 = 6`. Total braucht es `58` dm² Papier.
+- Schachtel `1` × `1` × `10`: Die Oberfläche ist `2*1 + 2*10 + 2*10 = 42`. Die kleinste Seitenfläche ist `1*1 = 1`. Total braucht es `43` dm² Papier.
+
+*Wie viele Quadratdezimeter Geschenkpapier brauchen die Elfen für alle Schachteln zusammen?*
+</AdventOfCode>
+
+Der Rätsel-Input besteht aus den drei Listen `laengen`, `breiten` und `hoehen`. Werte mit demselben Index gehören zur selben Schachtel: Die erste Schachtel hat die Masse `laengen[0]`, `breiten[0]` und `hoehen[0]`. Der Input steht im versteckten Teil des Editors (siehe «Der Rätsel-Input» auf der [Startseite](../index.mdx)).
+
+:::tip[Tipps zu Teil 1]
+- Schreiben Sie eine Funktion `papier(l, b, h)`, die den Papierbedarf für **eine** Schachtel zurückgibt. Testen Sie sie zuerst mit den Beispielen: `print(papier(2, 3, 4))` muss `58` ausgeben.
+- Für die kleinste Seitenfläche hilft eine Funktion `kleinste(a, b, c)`, die die kleinste von drei Zahlen zurückgibt.
+- Durchlaufen Sie die drei Listen dann über die Indizes und zählen Sie den Papierbedarf aller Schachteln zusammen.
+:::
+
+```py live_py id=58b0172b-e6a8-4a38-8a2b-99c77cce23ce
+laengen = [
+    22, 26, 5, 8, 22, 23, 21, 14, 4, 21, 30, 30, 13, 23, 10, 10, 26, 26, 30, 28, 15, 22, 24, 3, 11,
+    7, 6, 8, 21, 5, 15, 19, 10, 16, 9, 10, 11, 16, 17, 29, 14, 23, 2, 21, 19, 9, 13, 29, 25, 6, 20,
+    24, 15, 6, 4, 17, 29, 22, 10, 7, 21, 29, 17, 14, 3, 12, 2, 25, 17, 14, 4, 15, 5, 4, 10, 21, 19,
+    14, 26, 24, 12, 10, 2, 25, 27, 15, 21, 23, 19, 6, 4, 26, 26, 21, 4, 27, 6, 24, 12, 19
+]
+breiten = [
+    3, 21, 8, 26, 18, 20, 2, 23, 2, 3, 6, 11, 18, 28, 8, 10, 18, 17, 11, 3, 22, 22, 1, 17, 27, 11,
+    27, 13, 6, 20, 20, 12, 22, 16, 26, 23, 23, 24, 28, 23, 24, 1, 29, 24, 6, 28, 4, 3, 19, 16, 21,
+    21, 24, 9, 20, 24, 14, 28, 29, 21, 8, 24, 27, 11, 12, 12, 13, 11, 18, 10, 26, 13, 10, 21, 2, 6,
+    26, 28, 11, 11, 9, 26, 28, 17, 14, 19, 5, 23, 12, 5, 10, 12, 16, 8, 6, 4, 9, 28, 16, 29
+]
+hoehen = [
+    11, 24, 12, 8, 4, 8, 2, 18, 29, 19, 26, 24, 20, 19, 17, 14, 3, 5, 3, 3, 29, 7, 21, 21, 4, 30,
+    14, 4, 12, 19, 14, 21, 19, 19, 17, 25, 23, 25, 24, 26, 24, 4, 7, 18, 14, 19, 22, 9, 25, 4, 7,
+    29, 10, 2, 25, 3, 14, 21, 10, 1, 12, 2, 3, 30, 3, 14, 21, 12, 19, 27, 18, 8, 11, 9, 1, 27, 20,
+    23, 12, 1, 5, 11, 19, 24, 5, 11, 13, 27, 26, 21, 30, 11, 9, 2, 22, 11, 11, 9, 15, 23
+]
+### PRE
+# Ihr Code ab hier...
+```
+
+Geschenkpapier für alle Schachteln (in dm²):
+
+<String id="2f07ef03-c14a-4377-a4cc-d06685f0f8af" solution="159907" />
+
+<AdventOfCode title="Teil 2">
+Das Papier ist bestellt. Jetzt fehlt noch das *Geschenkband*.
+
+Das Band wird einmal um die Schachtel gewickelt, und zwar dort, wo es am kürzesten ist: Es braucht so viel Band, wie der *kleinste Umfang* einer Seitenfläche beträgt. Dazu kommt die Masche. Dafür brauchen die Elfen (fragen Sie nicht, wieso) so viele Dezimeter Band, wie das *Volumen* der Schachtel beträgt.
+
+Beispiele:
+
+- Schachtel `2` × `3` × `4`: Der kleinste Umfang ist `2+2+3+3 = 10`, das Volumen `2*3*4 = 24`. Total braucht es `34` dm Band.
+- Schachtel `1` × `1` × `10`: Der kleinste Umfang ist `1+1+1+1 = 4`, das Volumen `10`. Total braucht es `14` dm Band.
+
+*Wie viele Dezimeter Geschenkband brauchen die Elfen für alle Schachteln zusammen?*
+</AdventOfCode>
+
+:::tip[Tipp zu Teil 2]
+Der kleinste Umfang entsteht aus den beiden **kürzesten** Kanten. Am einfachsten zählen Sie alle drei Kanten zusammen und ziehen die längste ab: Der kleinste Umfang ist `2 * (l + b + h - laengste)`. Dafür hilft eine Funktion `groesste(a, b, c)`.
+:::
+
+```py live_py id=4d152f88-7908-4e12-853c-81e3ded7be87
+laengen = [
+    22, 26, 5, 8, 22, 23, 21, 14, 4, 21, 30, 30, 13, 23, 10, 10, 26, 26, 30, 28, 15, 22, 24, 3, 11,
+    7, 6, 8, 21, 5, 15, 19, 10, 16, 9, 10, 11, 16, 17, 29, 14, 23, 2, 21, 19, 9, 13, 29, 25, 6, 20,
+    24, 15, 6, 4, 17, 29, 22, 10, 7, 21, 29, 17, 14, 3, 12, 2, 25, 17, 14, 4, 15, 5, 4, 10, 21, 19,
+    14, 26, 24, 12, 10, 2, 25, 27, 15, 21, 23, 19, 6, 4, 26, 26, 21, 4, 27, 6, 24, 12, 19
+]
+breiten = [
+    3, 21, 8, 26, 18, 20, 2, 23, 2, 3, 6, 11, 18, 28, 8, 10, 18, 17, 11, 3, 22, 22, 1, 17, 27, 11,
+    27, 13, 6, 20, 20, 12, 22, 16, 26, 23, 23, 24, 28, 23, 24, 1, 29, 24, 6, 28, 4, 3, 19, 16, 21,
+    21, 24, 9, 20, 24, 14, 28, 29, 21, 8, 24, 27, 11, 12, 12, 13, 11, 18, 10, 26, 13, 10, 21, 2, 6,
+    26, 28, 11, 11, 9, 26, 28, 17, 14, 19, 5, 23, 12, 5, 10, 12, 16, 8, 6, 4, 9, 28, 16, 29
+]
+hoehen = [
+    11, 24, 12, 8, 4, 8, 2, 18, 29, 19, 26, 24, 20, 19, 17, 14, 3, 5, 3, 3, 29, 7, 21, 21, 4, 30,
+    14, 4, 12, 19, 14, 21, 19, 19, 17, 25, 23, 25, 24, 26, 24, 4, 7, 18, 14, 19, 22, 9, 25, 4, 7,
+    29, 10, 2, 25, 3, 14, 21, 10, 1, 12, 2, 3, 30, 3, 14, 21, 12, 19, 27, 18, 8, 11, 9, 1, 27, 20,
+    23, 12, 1, 5, 11, 19, 24, 5, 11, 13, 27, 26, 21, 30, 11, 9, 2, 22, 11, 11, 9, 15, 23
+]
+### PRE
+# Kopieren Sie Ihren Code aus Teil 1 hierher und passen Sie ihn an...
+```
+
+Geschenkband für alle Schachteln (in dm):
+
+<String id="3dca66ba-21c0-4c37-923d-5eefb326b945" solution="381077" />
+
+<Solution id="ced19844-5914-43f3-a72f-d6657e5af80c" title="Lösung Teil 1">
+  ```py live_py readonly slim
+  laengen = [
+      22, 26, 5, 8, 22, 23, 21, 14, 4, 21, 30, 30, 13, 23, 10, 10, 26, 26, 30, 28, 15, 22, 24, 3, 11,
+      7, 6, 8, 21, 5, 15, 19, 10, 16, 9, 10, 11, 16, 17, 29, 14, 23, 2, 21, 19, 9, 13, 29, 25, 6, 20,
+      24, 15, 6, 4, 17, 29, 22, 10, 7, 21, 29, 17, 14, 3, 12, 2, 25, 17, 14, 4, 15, 5, 4, 10, 21, 19,
+      14, 26, 24, 12, 10, 2, 25, 27, 15, 21, 23, 19, 6, 4, 26, 26, 21, 4, 27, 6, 24, 12, 19
+  ]
+  breiten = [
+      3, 21, 8, 26, 18, 20, 2, 23, 2, 3, 6, 11, 18, 28, 8, 10, 18, 17, 11, 3, 22, 22, 1, 17, 27, 11,
+      27, 13, 6, 20, 20, 12, 22, 16, 26, 23, 23, 24, 28, 23, 24, 1, 29, 24, 6, 28, 4, 3, 19, 16, 21,
+      21, 24, 9, 20, 24, 14, 28, 29, 21, 8, 24, 27, 11, 12, 12, 13, 11, 18, 10, 26, 13, 10, 21, 2, 6,
+      26, 28, 11, 11, 9, 26, 28, 17, 14, 19, 5, 23, 12, 5, 10, 12, 16, 8, 6, 4, 9, 28, 16, 29
+  ]
+  hoehen = [
+      11, 24, 12, 8, 4, 8, 2, 18, 29, 19, 26, 24, 20, 19, 17, 14, 3, 5, 3, 3, 29, 7, 21, 21, 4, 30,
+      14, 4, 12, 19, 14, 21, 19, 19, 17, 25, 23, 25, 24, 26, 24, 4, 7, 18, 14, 19, 22, 9, 25, 4, 7,
+      29, 10, 2, 25, 3, 14, 21, 10, 1, 12, 2, 3, 30, 3, 14, 21, 12, 19, 27, 18, 8, 11, 9, 1, 27, 20,
+      23, 12, 1, 5, 11, 19, 24, 5, 11, 13, 27, 26, 21, 30, 11, 9, 2, 22, 11, 11, 9, 15, 23
+  ]
+  ### PRE
+  def kleinste(a, b, c):
+      if a <= b and a <= c:
+          return a
+      elif b <= c:
+          return b
+      else:
+          return c
+
+  def papier(l, b, h):
+      oberflaeche = 2 * l * b + 2 * b * h + 2 * h * l
+      reserve = kleinste(l * b, b * h, h * l)
+      return oberflaeche + reserve
+
+  total = 0
+  for i in range(len(laengen)):
+      total = total + papier(laengen[i], breiten[i], hoehen[i])
+
+  print(total)
+  ```
+</Solution>
+
+<Solution id="7fd07050-8629-4a3a-bf26-4560c370390e" title="Lösung Teil 2">
+  ```py live_py readonly slim
+  laengen = [
+      22, 26, 5, 8, 22, 23, 21, 14, 4, 21, 30, 30, 13, 23, 10, 10, 26, 26, 30, 28, 15, 22, 24, 3, 11,
+      7, 6, 8, 21, 5, 15, 19, 10, 16, 9, 10, 11, 16, 17, 29, 14, 23, 2, 21, 19, 9, 13, 29, 25, 6, 20,
+      24, 15, 6, 4, 17, 29, 22, 10, 7, 21, 29, 17, 14, 3, 12, 2, 25, 17, 14, 4, 15, 5, 4, 10, 21, 19,
+      14, 26, 24, 12, 10, 2, 25, 27, 15, 21, 23, 19, 6, 4, 26, 26, 21, 4, 27, 6, 24, 12, 19
+  ]
+  breiten = [
+      3, 21, 8, 26, 18, 20, 2, 23, 2, 3, 6, 11, 18, 28, 8, 10, 18, 17, 11, 3, 22, 22, 1, 17, 27, 11,
+      27, 13, 6, 20, 20, 12, 22, 16, 26, 23, 23, 24, 28, 23, 24, 1, 29, 24, 6, 28, 4, 3, 19, 16, 21,
+      21, 24, 9, 20, 24, 14, 28, 29, 21, 8, 24, 27, 11, 12, 12, 13, 11, 18, 10, 26, 13, 10, 21, 2, 6,
+      26, 28, 11, 11, 9, 26, 28, 17, 14, 19, 5, 23, 12, 5, 10, 12, 16, 8, 6, 4, 9, 28, 16, 29
+  ]
+  hoehen = [
+      11, 24, 12, 8, 4, 8, 2, 18, 29, 19, 26, 24, 20, 19, 17, 14, 3, 5, 3, 3, 29, 7, 21, 21, 4, 30,
+      14, 4, 12, 19, 14, 21, 19, 19, 17, 25, 23, 25, 24, 26, 24, 4, 7, 18, 14, 19, 22, 9, 25, 4, 7,
+      29, 10, 2, 25, 3, 14, 21, 10, 1, 12, 2, 3, 30, 3, 14, 21, 12, 19, 27, 18, 8, 11, 9, 1, 27, 20,
+      23, 12, 1, 5, 11, 19, 24, 5, 11, 13, 27, 26, 21, 30, 11, 9, 2, 22, 11, 11, 9, 15, 23
+  ]
+  ### PRE
+  def groesste(a, b, c):
+      if a >= b and a >= c:
+          return a
+      elif b >= c:
+          return b
+      else:
+          return c
+
+  def band(l, b, h):
+      umfang = 2 * (l + b + h - groesste(l, b, h))
+      volumen = l * b * h
+      return umfang + volumen
+
+  total = 0
+  for i in range(len(laengen)):
+      total = total + band(laengen[i], breiten[i], hoehen[i])
+
+  print(total)
+  ```
+</Solution>
+::::
