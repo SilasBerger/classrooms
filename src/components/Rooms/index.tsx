@@ -3,6 +3,7 @@ import clsx from 'clsx';
 
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import { matchPath, useLocation } from '@docusaurus/router';
+import siteConfig from '@generated/docusaurus.config';
 import { mdiEmoticonSad } from '@mdi/js';
 import Icon from '@mdi/react';
 import { ContainerType } from '@tdev-api/document';
@@ -49,7 +50,7 @@ export const NotCreated = ({ message }: { message?: React.ReactNode }) => {
 };
 
 type PathParams = { rootId: string; docContainerId: string };
-const PATHNAME_PATTERN = '/rooms/:rootId/:docContainerId?' as const;
+const PATHNAME_PATTERN = `${siteConfig.baseUrl}rooms/:rootId/:docContainerId?`;
 
 interface RoomSwitcherProps {
     dynamicRoot: DynamicDocumentRoots<ContainerType>;
@@ -59,7 +60,7 @@ interface RoomSwitcherProps {
 const RoomSwitcher = observer((props: RoomSwitcherProps) => {
     const { dynamicRoot, docContainerId } = props;
     const componentStore = useStore('componentStore');
-    const RoomComp = componentStore.getComponent(dynamicRoot.containerType)?.component;
+    const RoomComp = componentStore.containerComponent(dynamicRoot.containerType);
     const socketStore = useStore('socketStore');
     React.useEffect(() => {
         socketStore.joinRoom(docContainerId);
@@ -67,7 +68,7 @@ const RoomSwitcher = observer((props: RoomSwitcherProps) => {
         return () => {
             socketStore.leaveRoom(docContainerId);
         };
-    }, [dynamicRoot, socketStore.socket?.id]);
+    }, [dynamicRoot, socketStore.socketId]);
     if (!RoomComp || !dynamicRoot.linkedDocumentContainersMap.get(docContainerId)) {
         return <NoType dynamicRoot={dynamicRoot} />;
     }
@@ -80,7 +81,6 @@ interface Props {
 }
 
 const RoomComponent = observer((props: Props): React.ReactNode => {
-    const componentStore = useStore('componentStore');
     const { dynamicRoot, docContainerId } = props;
     React.useEffect(() => {
         if (dynamicRoot && dynamicRoot.linkedDocumentContainersMap.size === 0) {
@@ -88,8 +88,7 @@ const RoomComponent = observer((props: Props): React.ReactNode => {
         }
     }, [dynamicRoot, docContainerId]);
 
-    const [meta] = React.useState(componentStore.getComponent(dynamicRoot.containerType)!.defaultMeta);
-    if (!dynamicRoot || !meta || !dynamicRoot.documentRootIds.has(docContainerId)) {
+    if (!dynamicRoot || !dynamicRoot.documentRootIds.has(docContainerId)) {
         return <NoRoom />;
     }
     if (NoneAccess.has(dynamicRoot.root?.permission)) {

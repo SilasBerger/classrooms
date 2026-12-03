@@ -1,8 +1,11 @@
 import { mdiContentSaveOffOutline, mdiDatabaseSyncOutline, mdiHarddisk } from '@mdi/js';
-import api from '@tdev-api/base';
+import { apiMode, localDb } from '@tdev-api/base';
+import type { DbStatus } from '@tdev-api/OfflineApi/Adapter';
 import iStore from '@tdev-stores/iStore';
 import { RootStore } from '@tdev-stores/rootStore';
-import { action, observable } from 'mobx';
+import { action, computed, observable } from 'mobx';
+
+export type OfflineDbProblem = Exclude<DbStatus, 'opening' | 'ready'>;
 
 export class SessionStore extends iStore {
     readonly root: RootStore;
@@ -12,13 +15,19 @@ export class SessionStore extends iStore {
 
     @observable accessor currentUserId: string | undefined;
     @observable accessor storageSyncInitialized = false;
-
-    fileSystemDirectoryHandles = observable.map<string, FileSystemDirectoryHandle>([], { deep: false });
+    @observable accessor localDbStatus: DbStatus = 'opening';
+    @observable accessor offlineDbWarningDismissed = false;
 
     constructor(store: RootStore) {
         super();
         this.root = store;
         this.initialized = true;
+        localDb.onStatusChange((status) => this.setLocalDbStatus(status));
+    }
+
+    @action
+    setLocalDbStatus(status: DbStatus) {
+        this.localDbStatus = status;
     }
 
     @action
@@ -32,7 +41,24 @@ export class SessionStore extends iStore {
     }
 
     get apiMode(): 'indexedDB' | 'memory' | 'api' {
-        return api.mode ?? 'api';
+        return apiMode;
+    }
+
+    @action
+    dismissOfflineDbWarning() {
+        this.offlineDbWarningDismissed = true;
+    }
+
+    /** Why the offline api cannot save changes, if it keeps them in the local db. */
+    @computed
+    get offlineDbProblem(): OfflineDbProblem | undefined {
+        if (this.apiMode !== 'indexedDB') {
+            return undefined;
+        }
+        if (this.localDbStatus === 'opening' || this.localDbStatus === 'ready') {
+            return undefined;
+        }
+        return this.localDbStatus;
     }
 
     get apiModeIcon(): string {
@@ -43,13 +69,5 @@ export class SessionStore extends iStore {
             return mdiHarddisk; // Use a different icon if needed
         }
         return mdiContentSaveOffOutline; // Use a different icon if needed
-    }
-
-    @action
-    setFileSystemDirectoryHandle(key: string, handle?: FileSystemDirectoryHandle) {
-        if (!handle) {
-            return this.fileSystemDirectoryHandles.delete(key);
-        }
-        this.fileSystemDirectoryHandles.set(key, handle);
     }
 }

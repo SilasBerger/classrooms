@@ -13,6 +13,8 @@ trackedElements:
     dst: packages/tdev
     ignore:
       - material-sync/src/migrate_tdev/migrations
+  - src: packages/brr/self-check/
+    dst: packages/brr/self-check
   - src: updateSync/
     dst: updateSync
   - src: tsconfig.tdev.json

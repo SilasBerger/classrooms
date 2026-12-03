@@ -28,7 +28,6 @@ import {
 import {
   accountSwitcher,
   blog,
-  devModeAccessLocalFS,
   docs,
   gitHub,
   loginProfileButton,
@@ -38,6 +37,7 @@ import {
 } from './src/siteConfig/navbarItems';
 import {
   aliasConfigurationPlugin,
+  devServerFsPluginConfig,
   dynamicRouterPluginConfig,
   rsDoctorPluginConfig,
   sassPluginConfig,
@@ -155,6 +155,7 @@ const docusaurusConfig = withSiteConfig().then(async (siteConfig) => {
           siteConfig.showEditThisPageOptions ??
           (['github', 'github-dev'] satisfies EditThisPageOption[]),
         editThisPageCmsUrl: siteConfig.editThisPageCmsUrl ?? '/cms/',
+        editThisPageCmsNewTab: siteConfig.editThisPageCmsNewTab,
         tdevConfig: siteConfig.tdevConfig ?? ({} satisfies Partial<TdevConfig>)
       } satisfies TdevCustomFields,
       future: {
@@ -336,7 +337,6 @@ const docusaurusConfig = withSiteConfig().then(async (siteConfig) => {
             gitHub,
             taskStateOverview,
             accountSwitcher,
-            devModeAccessLocalFS,
             requestTarget,
             personalSpaceOverlay,
             loginProfileButton
@@ -391,6 +391,7 @@ const docusaurusConfig = withSiteConfig().then(async (siteConfig) => {
           }
         ],
         sentryPluginConfig,
+        devServerFsPluginConfig,
         remarkPdfPluginConfig,
         socketIoNoDepWarningsPluginConfig,
         ...loadedPlugins,

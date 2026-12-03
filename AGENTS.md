@@ -48,9 +48,15 @@ Follow existing TypeScript/TSX patterns and `.prettierrc`: four-space indentatio
 
 Use PascalCase for components and classes, `useCamelCase` for hooks. Prefer configured `@tdev-*` import aliases and keep site-specific overrides in the appropriate `tdev-website/` directory.
 
-New components should normally be put in an `index.tsx` alongside a `styles.module.css` file, where the folder is named after the component. Use `clsx` for conditional class names. Avoid inline styles and global CSS.
+### Components & Styling
 
-Use mobx for state management and only use local reactish component state for component-specific state that does not need to be shared or persisted after unmounting. Use `useStore` to access stores.
+- Put new components in `<ComponentName>/index.tsx` with a co-located `styles.module.scss`. Use `clsx` for conditional class names.
+- Write SCSS modules as plain CSS plus nesting: no SCSS variables, mixins, functions, or loops.
+- Prefer Infima `--ifm-*` variables. Add a `--tdev-*` variable only when no Infima variable fits; define global ones in `src/css/custom.scss` (`:root`, plus a `[data-theme='dark']` override for colors).
+- Avoid inline styles and global CSS. Exception: runtime-computed values (e.g. a width or position). If the value only affects the element it is set on, an inline style (`style={{ width }}`) is fine. If children, pseudo-elements, or multiple rules need it, pass it as a CSS custom property (`style={{ '--tdev-x': value }}`) and consume it in the SCSS module. Static styles always belong in the SCSS module.
+- Avoid `!important`; to override Infima, increase specificity via nesting instead.
+
+Use mobx for state management and only use local React component state for component-specific state that does not need to be shared or persisted after unmounting. Use `useStore` to access stores.
 
 
 ## React Usage
@@ -59,7 +65,6 @@ Use mobx for state management and only use local reactish component state for co
 - Event handlers should be prefixed with "handle", like "handleClick" for onClick.
 - Avoid unnecessary re-renders by using React.memo, useMemo, and useCallback appropriately.
 - Use descriptive prop types with TypeScript interfaces.
-- Use Infima `--ifm-*` variables or available `--tdev-*` variables for component styling. Introduce new `--tdev-*` variables only when necessary.
 - Give stable props to memoized and `observer` components, especially list rows. Do not create new arrays, objects, or JSX on each render; use shared constants for empty arrays.
 - Do not read `ref.current` during render to pass it to props or context. Keep the element in state with a callback ref.
 - If the initial value of `useState` reads observables, use a lazy initializer. Otherwise the expression runs, and subscribes, on every render.
@@ -78,21 +83,34 @@ Use mobx for state management and only use local reactish component state for co
 
 ## Skills
 
-Task-specific instructions live in skills, following the [Agent Skills](https://agentskills.io) format. Read the matching `SKILL.md` before starting one of these tasks:
+Task-specific instructions live in skills, following the [Agent Skills](https://agentskills.io) format. Read the matching `SKILL.md` before starting one of these tasks. Claude Code looks for skills in `.claude/skills`, which is not committed: link it once with `mkdir -p .claude && ln -s ../.agents/skills .claude/skills`.
 
 - [`code-style`](.agents/skills/code-style/SKILL.md) - Write or modify code that humans can easily review
 - [`mdx-docs`](.agents/skills/mdx-docs/SKILL.md) - Write or edit Markdown and MDX documentation using Teaching Dev conventions
-- [`long-term-maintainability-reviewer`](.agents/skills/long-term-maintainability-reviewer/SKILL.md) - Challenge design choices during planning, refactoring, and pull-request reviews
+- [`design-reviewer`](.agents/skills/design-reviewer/SKILL.md) - Keep one model per concern and justify new complexity, for tasks that add a mechanism and before each pull request
+
+### Design review
+
+Review with [`design-reviewer`](.agents/skills/design-reviewer/SKILL.md) before reporting back to the user:
+
+- After a task that adds a new mechanism (store, extension point, async flow, error reporting or dependency), review the task's full diff. When working on several tasks in parallel, run the review once all of them are complete.
+- Before opening a pull request, always review the whole branch.
+
+Run each review in a fresh context with the reviewer subagent; it reports findings and does not edit files.
+
+1. Implement the resulting changes in the main agent, following [`code-style`](.agents/skills/code-style/SKILL.md).
+2. Rerun the validation commands and commit the changes.
+3. Do not implement findings that need an owner decision, such as larger migrations or changed requirements. Report them to the user with concrete options.
 
 ## Testing Guidelines
 
-Use tests only for remark plugins or packages which are run from the cli. No tests for components, hooks, or stores. Use Vitest with descriptive `describe` and `it` blocks. Name tests `*.test.ts` under the relevant module's `tests/` directory. Plugin tests commonly use inline snapshots; review snapshot changes for intended output differences. No coverage threshold is configured.
+Use tests only for remark plugins, packages which are run from the cli, the offline api (`src/api/OfflineApi/`), and dev-server middleware that touches the file system (`src/plugins/plugin-dev-server-fs/`). No tests for components, hooks, or stores. For the offline api, test edge cases and error responses rather than every happy path, and add a regression test with every bug fix. Use Vitest with descriptive `describe` and `it` blocks. Name tests `*.test.ts` under the relevant module's `tests/` directory. Plugin tests commonly use inline snapshots; review snapshot changes for intended output differences. No coverage threshold is configured.
 
 ## Commit & Pull Request Guidelines
 
 Recent commits use short, imperative subjects such as `fix rename error reporting`; occasional prefixes such as `refactor:` also appear. Follow that style and keep commits focused.
 
-In pull requests, describe the behavior change, link relevant issues, report validation commands, and include screenshots for visual changes. Ensure the Prettier CI check passes; pushes to `main` build and deploy to GitHub Pages. Add a postifx `(AI-Assisted)` to the PR title if AI tools were used to generate code or content.
+In pull requests, describe the behavior change, link relevant issues, report validation commands, and include screenshots for visual changes. Ensure the Prettier CI check passes; pushes to `main` build and deploy to GitHub Pages. Add a postfix `(AI-Assisted)` to the PR title if AI tools were used to generate code or content.
 
 ## Configuration & Secrets
 
@@ -103,7 +121,7 @@ Use `.env.example` and the README to configure local settings. Keep credentials 
 For complex tasks, delegate independent work to subagents:
 
 - Use explorer to investigate relevant code and existing patterns.
-- Use reviewer to review the completed changes.
+- Use reviewer to run the [design review](#design-review) on the completed changes.
 - The main agent implements changes and runs validation.
 - Avoid having multiple agents edit the same files.
 - Keep simple tasks in the main agent
