@@ -1,14 +1,14 @@
-import React from 'react';
-import styles from './styles.module.scss';
-import { observer } from 'mobx-react-lite';
-import { useCmsStore } from '../../../../../hooks/useCmsStore';
+import { mdiLaptop, mdiSourceBranch, mdiSourceBranchPlus } from '@mdi/js';
 import Loader from '@tdev-components/Loader';
-import { mdiSourceBranch, mdiSourceBranchPlus } from '@mdi/js';
-import Popup from 'reactjs-popup';
-import NewBranch from '../../../../Github/Branch/NewBranch';
-import { PopupActions } from 'reactjs-popup/dist/types';
 import Card from '@tdev-components/shared/Card';
+import { observer } from 'mobx-react-lite';
+import React from 'react';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
+import { useCmsStore } from '../../../../../hooks/useCmsStore';
+import NewBranch from '../../../../Github/Branch/NewBranch';
 import NavItem from '../NavItem';
+import styles from './styles.module.scss';
 
 interface Props {
     compact?: boolean;
@@ -20,6 +20,9 @@ const BranchSelector = observer((props: Props) => {
     const { activeBranchName } = cmsStore;
     if (!activeBranchName) {
         return <Loader title="Laden..." />;
+    }
+    if (!cmsStore.backend?.capabilities.hasGit) {
+        return <NavItem icon={mdiLaptop} color="var(--ifm-color-success)" name="Lokal" />;
     }
 
     return (

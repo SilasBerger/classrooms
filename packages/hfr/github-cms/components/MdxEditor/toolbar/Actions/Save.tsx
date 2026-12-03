@@ -1,18 +1,20 @@
-import React from 'react';
-import { observer } from 'mobx-react-lite';
-import _ from 'es-toolkit/compat';
-import File from '../../../../models/File';
-import Button from '@tdev-components/shared/Button';
 import { mdiCircle, mdiContentSave } from '@mdi/js';
-import { Color } from '@tdev-components/shared/Colors';
 import Icon from '@mdi/react';
-import { useCmsStore } from '../../../../hooks/useCmsStore';
-import { ApiState } from '@tdev-stores/iStore';
+import Button from '@tdev-components/shared/Button';
+import { Color } from '@tdev-components/shared/Colors';
 import { apiButtonColor, apiIcon } from '@tdev-components/utils/apiStateIcon';
+import { ApiState } from '@tdev-stores/iStore';
+import clsx from 'clsx';
+import { observer } from 'mobx-react-lite';
+import { useSaveShortcut } from '../../../../hooks/useSaveShortcut';
+import File from '../../../../models/File';
+import styles from './styles.module.scss';
 
 export interface Props {
     file: File;
     showIcon?: boolean;
+    /** without the label, e.g. on small screens */
+    iconOnly?: boolean;
     apiState?: ApiState;
     color?: Color | string;
     className?: string;
@@ -20,11 +22,11 @@ export interface Props {
 
 const Save = observer((props: Props) => {
     const { file } = props;
-    const cmsStore = useCmsStore();
+    useSaveShortcut(file);
     return (
         <Button
             icon={
-                props.showIcon || props.apiState === ApiState.SYNCING
+                props.showIcon || props.iconOnly || props.apiState === ApiState.SYNCING
                     ? apiIcon(mdiContentSave, props.apiState)
                     : undefined
             }
@@ -33,7 +35,9 @@ const Save = observer((props: Props) => {
                 file.save();
             }}
             text="Speichern"
-            disabled={!file.isDirty || file.isOnMainBranch || !cmsStore.github?.canWrite}
+            textClassName={clsx(props.iconOnly && styles.hiddenText)}
+            title="Speichern"
+            disabled={!file.canSave}
             color={apiButtonColor(props.color ?? 'green', props.apiState)}
             spin={props.apiState === ApiState.SYNCING}
             className={props.className}

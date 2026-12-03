@@ -1,17 +1,17 @@
-import React from 'react';
-import clsx from 'clsx';
-import styles from './styles.module.scss';
-import { observer } from 'mobx-react-lite';
-import { useCmsStore } from '../../../../../hooks/useCmsStore';
-import Popup from 'reactjs-popup';
-import AddOrUpdateFile from '.';
-import Button from '@tdev-components/shared/Button';
 import { mdiFilePlus } from '@mdi/js';
-import { PopupActions } from 'reactjs-popup/dist/types';
-import { ApiState } from '@tdev-stores/iStore';
-import Dir from '../../../../../models/Dir';
+import Button from '@tdev-components/shared/Button';
 import { resolvePath } from '@tdev-models/helpers/resolvePath';
+import { ApiState } from '@tdev-stores/iStore';
+import clsx from 'clsx';
+import { observer } from 'mobx-react-lite';
+import React from 'react';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 import { v4 as uuidv4 } from 'uuid';
+import AddOrUpdateFile from '.';
+import { useCmsStore } from '../../../../../hooks/useCmsStore';
+import Dir from '../../../../../models/Dir';
+import styles from './styles.module.scss';
 
 interface Props {
     dir: Dir;
@@ -23,8 +23,8 @@ const AddFilePopup = observer((props: Props) => {
     const { dir } = props;
     const ref = React.useRef<PopupActions>(null);
 
-    const { github, activeBranchName } = cmsStore;
-    if (!github || !activeBranchName) {
+    const { backend, activeBranchName } = cmsStore;
+    if (!backend || !activeBranchName) {
         return null;
     }
 
@@ -55,7 +55,7 @@ const AddFilePopup = observer((props: Props) => {
                     const absPath = resolvePath(dir.path, path);
                     const isMarkdown = /\.mdx?$/i.test(path);
                     const content = isMarkdown ? `---\npage_id: ${uuidv4()}\n---\n` : '\n';
-                    return github
+                    return backend
                         .createOrUpdateFile(
                             absPath,
                             content,

@@ -1,33 +1,51 @@
-import { CmsStore } from '../stores/CmsStore';
-import { action, computed, IObservableArray, observable, observableRef } from 'mobx';
-import { Octokit, RestEndpointMethodTypes as GhTypes } from '@octokit/rest';
-import { FileStubProps, iFile } from './iFile';
-import FileStub from './FileStub';
-import Dir from './Dir';
-import { default as FileModel } from './File';
+import { RestEndpointMethodTypes as GhTypes, Octokit } from '@octokit/rest';
 import { ApiState } from '@tdev-stores/iStore';
-import Branch from './Branch';
-import PR from './PR';
-import { convertToBase64, isBinaryFile, withoutPreviewPRName } from './helpers';
+import { action, computed, observable, observableRef } from 'mobx';
+import { CmsStore } from '../stores/CmsStore';
 import BinFile from './BinFile';
+import Branch from './Branch';
+import CmsBackend, {
+    type BackendCapabilities,
+    type FileChange,
+    type FileEntry,
+    type ReadResult
+} from './CmsBackend';
+import { default as FileModel } from './File';
+import FileStub from './FileStub';
+import PR from './PR';
+import { base64ToBytes, convertToBase64 } from './helpers';
 
 export type GhRepo = GhTypes['repos']['get']['response']['data'];
 export type GhBranch = GhTypes['repos']['listBranches']['response']['data'][number];
 export type GhPr =
     GhTypes['pulls']['list']['response']['data'][number] | GhTypes['pulls']['create']['response']['data'];
 
+type TreeEntry = GhTypes['git']['createTree']['parameters']['tree'][number];
+
+export type MergeMethod = NonNullable<GhTypes['pulls']['merge']['parameters']['merge_method']>;
+
+/** squash first: it keeps the intermediate versions, e.g. of an image saved several times, out of the history */
+const MERGE_METHOD_SETTINGS = {
+    squash: 'allow_squash_merge',
+    merge: 'allow_merge_commit',
+    rebase: 'allow_rebase_merge'
+} as const satisfies Record<MergeMethod, keyof GhRepo>;
+
 const PR_PAGE_SIZE = 20;
-type FileEntry = FileStub | BinFile | FileModel | Dir;
+const BLOB_MODE = { mode: '100644', type: 'blob' } as const;
+const TREE_MODE = { mode: '040000', type: 'tree' } as const;
 
 const WritePermission = new Set(['admin', 'write']);
 
-class Github {
-    readonly store: CmsStore;
-
-    /* contains branch <-> rootDirectory */
-    entries = observable.map<string, IObservableArray<Dir | FileModel | BinFile | FileStub>>([], {
-        deep: false
-    });
+/**
+ * A github repository: its files, see `CmsBackend`, and its git features such as branches and pull requests.
+ */
+class Github extends CmsBackend {
+    readonly capabilities: BackendCapabilities = {
+        hasGit: true,
+        savesWithShortcut: false,
+        versionLocation: 'auf GitHub'
+    };
     @observableRef accessor octokit: Octokit;
 
     branches = observable.array<Branch>([]);
@@ -44,15 +62,15 @@ class Github {
     apiStates = observable.map<string, ApiState>([], { deep: false });
 
     constructor(accessToken: string, store: CmsStore) {
-        this.store = store;
+        super(store);
         this.octokit = new Octokit({ auth: accessToken });
     }
 
     @action
     load() {
-        const before = this.store.repoKey;
+        const before = this.repoKey;
         return this.fetchUser().then(() => {
-            if (before !== this.store.repoKey) {
+            if (before !== this.repoKey) {
                 return;
             }
             return Promise.all([
@@ -73,7 +91,7 @@ class Github {
      */
     @action
     reset() {
-        this.entries.clear();
+        super.reset();
         this.branches.clear();
         this.PRs.clear();
         this.repo = undefined;
@@ -84,12 +102,19 @@ class Github {
 
     @action
     fetchRepo() {
-        const before = this.store.repoKey;
+        const before = this.repoKey;
         return this.octokit.repos
             .get({ repo: this.store.repoName, owner: this.store.repoOwner, _: Date.now() })
+            .catch((err) => {
+                // github answers 404 for repositories without access, too
+                if (err.status === 404) {
+                    this.store.handleRepoNotFound(before);
+                }
+                throw err;
+            })
             .then(
                 action((res) => {
-                    if (before !== this.store.repoKey) {
+                    if (before !== this.repoKey) {
                         return;
                     }
                     this.repo = res.data;
@@ -118,7 +143,7 @@ class Github {
             return Promise.resolve('none');
         }
 
-        const before = this.store.repoKey;
+        const before = this.repoKey;
         return this.octokit.repos
             .getCollaboratorPermissionLevel({
                 repo: this.store.repoName,
@@ -128,7 +153,7 @@ class Github {
             })
             .then(
                 action((res) => {
-                    if (before !== this.store.repoKey) {
+                    if (before !== this.repoKey) {
                         return 'none';
                     }
                     if (res.status === 200) {
@@ -137,6 +162,11 @@ class Github {
                     return res.data.permission;
                 })
             );
+    }
+
+    @computed
+    get repoKey() {
+        return `${this.store.repoOwner}/${this.store.repoName}`;
     }
 
     @computed
@@ -150,6 +180,13 @@ class Github {
             return undefined;
         }
         return this.repo.default_branch;
+    }
+
+    /** the merge methods allowed in the repository, a method is offered when its setting is unknown */
+    @computed
+    get mergeMethods(): MergeMethod[] {
+        const methods = Object.keys(MERGE_METHOD_SETTINGS) as MergeMethod[];
+        return methods.filter((method) => this.repo?.[MERGE_METHOD_SETTINGS[method]] !== false);
     }
 
     @computed
@@ -186,13 +223,8 @@ class Github {
     }
 
     @action
-    clearEntries(branch: string) {
-        this.entries.set(branch, observable.array([], { deep: false }));
-    }
-
-    @action
     fetchPRs(page?: number) {
-        const before = this.store.repoKey;
+        const before = this.repoKey;
         return this.octokit.pulls
             .list({
                 repo: this.store.repoName,
@@ -206,7 +238,7 @@ class Github {
             })
             .then(
                 action((res) => {
-                    if (before !== this.store.repoKey) {
+                    if (before !== this.repoKey) {
                         return;
                     }
                     const prs = res.data.map((pr) => new PR(pr, this));
@@ -218,7 +250,7 @@ class Github {
 
     @action
     fetchPrState(number: number) {
-        const before = this.store.repoKey;
+        const before = this.repoKey;
         return this.octokit.pulls
             .get({
                 repo: this.store.repoName,
@@ -228,7 +260,7 @@ class Github {
             })
             .then(
                 action((res) => {
-                    if (before !== this.store.repoKey) {
+                    if (before !== this.repoKey) {
                         return;
                     }
                     return res.data;
@@ -244,55 +276,27 @@ class Github {
 
     @action
     saveFileInNewBranchAndCreatePr(file: FileModel, newBranch: string, skipCreatePr?: boolean) {
-        return this.createNewBranch(newBranch)
-            .then(async () => {
-                await this.createOrUpdateFile(file.path, file.content, newBranch, file.sha);
-                if (!skipCreatePr) {
-                    await this.createPR(newBranch, withoutPreviewPRName(newBranch));
-                }
-                this.store.triggerNavigateToFile(newBranch, file.path);
-                return true;
-            })
-            .catch(() => {
-                return this.deleteBranch(newBranch)
-                    .then(() => false)
-                    .catch(() => {
-                        console.warn('Failed to delete branch', newBranch);
-                        return false;
-                    });
-            });
-    }
-
-    @action
-    deleteFile(file: FileModel | FileStub | BinFile) {
-        if (file.isDummy) {
-            this._rmFileEntry(file);
-            return Promise.resolve();
-        }
-        return file
-            .withApiState(() => {
-                return this.octokit.repos
-                    .deleteFile({
-                        owner: this.store.repoOwner,
-                        repo: this.store.repoName,
-                        message: `Delete ${file.path}`,
-                        path: file.path,
-                        sha: file.sha,
-                        branch: file.branch
-                    })
-                    .then(
-                        action((res) => {
-                            if (res.status === 200) {
-                                const current = this.store.findEntry(file.branch, file.path);
-                                this._rmFileEntry(current);
-                            }
-                        })
-                    );
-            })
-            .catch((err) => {
-                console.error('Error deleting file', err);
-                this.store.findEntry(file.branch, file.path)?.setApiState(ApiState.ERROR);
-            });
+        return file.withApiState(() =>
+            this.createNewBranch(newBranch)
+                .then(async () => {
+                    await this.createOrUpdateFile(file.path, file.content, newBranch, file.sha);
+                    if (!skipCreatePr) {
+                        await this.createPR(newBranch, newBranch);
+                    }
+                    // the changes are saved in the new branch, they are no unsaved changes of this branch
+                    file.reset();
+                    this.store.triggerNavigateToFile(newBranch, file.path);
+                    return true;
+                })
+                .catch(() => {
+                    return this.deleteBranch(newBranch)
+                        .then(() => false)
+                        .catch(() => {
+                            console.warn('Failed to delete branch', newBranch);
+                            return false;
+                        });
+                })
+        );
     }
 
     @action
@@ -323,37 +327,40 @@ class Github {
             });
     }
 
+    /**
+     * Merges the PR with the first allowed merge method, unless a method is given.
+     * When the merge fails, the error is shown with the PR, to choose another method.
+     */
     @action
-    mergePR(prNumber: number) {
+    mergePR(prNumber: number, method: MergeMethod = this.mergeMethods[0] ?? 'squash') {
         const pr = this.PRs.find((pr) => pr.number === prNumber);
-        let prepare: Promise<any> = Promise.resolve(undefined);
-        if (pr && !pr.hasPreview) {
-            prepare = pr.setPreview(true);
-        }
         const branchName = pr?.branchName;
-        prepare.then(() => {
-            this.octokit.pulls
-                .merge({
-                    owner: this.store.repoOwner,
-                    repo: this.store.repoName,
-                    pull_number: prNumber,
-                    merge_method: 'merge', // or "squash" or "rebase"
-                    commit_title: `CMS: Merge #${prNumber}`
+        pr?.setMergeError(undefined);
+        this.octokit.pulls
+            .merge({
+                owner: this.store.repoOwner,
+                repo: this.store.repoName,
+                pull_number: prNumber,
+                merge_method: method,
+                commit_title: `CMS: Merge #${prNumber}`
+            })
+            .then(
+                action((res) => {
+                    const pr = this.store.findPr(prNumber);
+                    if (pr) {
+                        pr.setMerged(true);
+                        pr.sync();
+                    }
+                    const bName = pr?.branchName || branchName;
+                    if (res.data.merged && bName) {
+                        this.deleteBranch(bName);
+                    }
                 })
-                .then(
-                    action((res) => {
-                        const pr = this.store.findPr(prNumber);
-                        if (pr) {
-                            pr.setMerged(true);
-                            pr.sync();
-                        }
-                        const bName = pr?.branchName || branchName;
-                        if (res.data.merged && bName) {
-                            this.deleteBranch(bName);
-                        }
-                    })
-                );
-        });
+            )
+            .catch((err) => {
+                console.error('Error merging PR', prNumber, err);
+                this.store.findPr(prNumber)?.setMergeError({ method, message: err.message });
+            });
     }
 
     @action
@@ -491,11 +498,6 @@ class Github {
     }
 
     @action
-    saveFile(file: FileModel, commitMessage?: string) {
-        return this.createOrUpdateFile(file.path, file.content, file.branch, file.sha, commitMessage);
-    }
-
-    @action
     fetchBranchStatus(from: Branch, to?: Branch) {
         const toBranch = to?.sha || this.defaultBranch?.name;
         if (!toBranch) {
@@ -509,348 +511,6 @@ class Github {
                 _: Date.now() // disable cache
             })
             .then((res) => res.data);
-    }
-
-    static NewFileModel(
-        data: FileStubProps,
-        content: string | Uint8Array<ArrayBuffer> | undefined,
-        store: CmsStore
-    ) {
-        if (content === undefined || (content === '' && data.encoding === 'none')) {
-            return new FileStub(data, store);
-        }
-        if (isBinaryFile(data.path)) {
-            const bin =
-                typeof content === 'string'
-                    ? Uint8Array.from(atob(content), (c) => c.charCodeAt(0))
-                    : content;
-            return new BinFile({ ...data, binData: bin }, store);
-        }
-        const strData =
-            typeof content === 'string'
-                ? new TextDecoder().decode(Uint8Array.from(atob(content), (c) => c.charCodeAt(0)))
-                : new TextDecoder().decode(content);
-        return new FileModel({ ...data, content: strData }, store);
-    }
-
-    @action
-    createOrUpdateFile(
-        path: string,
-        content: string | Uint8Array<ArrayBuffer>,
-        branch: string,
-        sha?: string,
-        commitMessage?: string
-    ) {
-        const binContent = typeof content === 'string' ? new TextEncoder().encode(content) : content;
-        const current = this.store.findEntry(branch, path) as FileModel | undefined;
-        const branchModel = this.branches.find((b) => b.name === branch);
-        return convertToBase64(binContent)
-            .then((base64Content) => {
-                // const base64Content = btoa(String.fromCharCode(...binContent));
-                return this.octokit!.repos.createOrUpdateFileContents({
-                    owner: this.store.repoOwner,
-                    repo: this.store.repoName,
-                    path: path, // File path in repo
-                    message: commitMessage || (sha ? `Update: ${path}` : `Create ${path}`),
-                    content: base64Content,
-                    branch: branch,
-                    sha: sha
-                });
-            })
-            .then(
-                action((res) => {
-                    const resContent = FileStub.ValidateProps(res.data.content);
-                    if (!resContent) {
-                        return;
-                    }
-                    branchModel?.sync();
-                    switch (res.status) {
-                        case 200:
-                            // file updated
-                            if (current) {
-                                const file = Github.NewFileModel(resContent, binContent, this.store);
-                                this._addFileEntry(branch, file);
-                                file.setEditing(true);
-                                return file;
-                            }
-                            break;
-                        case 201:
-                            // file created
-                            const file = Github.NewFileModel(resContent, binContent, this.store);
-                            this._addFileEntry(branch, file);
-                            return file;
-                    }
-                })
-            );
-    }
-
-    @action
-    fetchDirectoryTree(file: FileStub | FileModel | BinFile | Dir, openTree?: boolean) {
-        if (file.dir) {
-            return Promise.resolve();
-        }
-
-        const before = this.store.repoKey;
-        const path = file.path;
-        const branch = file.branch;
-        const parts = path.split('/').slice(0, -1);
-        const promises: Promise<FileEntry[]>[] = [];
-        for (let i = 1; i <= parts.length; i++) {
-            const dirPath = parts.slice(0, i).join('/');
-            const dir = this.store.findEntry(branch, dirPath) as Dir | undefined;
-            if (!dir || !dir.isFetched) {
-                const res = this.fetchDirectory(branch, dirPath);
-                promises.push(res);
-            }
-        }
-        return Promise.all(promises).then(
-            action(() => {
-                if (before !== this.store.repoKey) {
-                    return;
-                }
-                if (file.dir) {
-                    let curr: Dir | undefined = file.dir;
-                    while (curr) {
-                        curr.setIsFetched(true);
-                        if (openTree) {
-                            curr.setOpen(true);
-                        }
-                        curr = curr.dir;
-                    }
-                }
-            })
-        );
-    }
-
-    _createRootDir(branch: string) {
-        const rootDir = new Dir(
-            {
-                path: '/',
-                git_url: null,
-                html_url: `https://github.com/${this.store.repoOwner}/${this.store.repoName}/tree/${branch}`,
-                name: '/',
-                sha: this.store.findBranch(branch)?.sha || '',
-                url: `https://api.github.com/repos/${this.store.repoOwner}/${this.store.repoName}/contents?ref=${branch}`
-            },
-            this.store
-        );
-        rootDir.setIsFetched(true);
-        return rootDir;
-    }
-
-    @action
-    fetchDirectory(branch: string, path: string = '', force: boolean = false) {
-        const before = this.store.repoKey;
-        return this.octokit.repos
-            .getContent({
-                owner: this.store.repoOwner,
-                repo: this.store.repoName,
-                path: path,
-                ref: branch,
-                _: Date.now() // disable cache
-            })
-            .then(
-                action((res) => {
-                    if (before !== this.store.repoKey) {
-                        return [];
-                    }
-                    const dir = this.store.findEntry(branch, path) as Dir | undefined;
-                    this._handleDirectoryResponse(res.data, branch, true, force);
-                    if (dir) {
-                        dir.setIsFetched(true);
-                    }
-                    return [];
-                })
-            );
-    }
-
-    @action
-    fetchFile(
-        file: iFile,
-        editAfterFetch: boolean = false
-    ): Promise<FileModel | BinFile | FileEntry[] | undefined> {
-        const { branch, path } = file;
-        const before = this.store.repoKey;
-        if (path === '/') {
-            if (file.type === 'file_stub') {
-                this._rmFileEntry(file as FileStub);
-            }
-            return Promise.resolve(undefined);
-        }
-        if (file.isSyncing) {
-            console.log('Already fetching', file.path, file.branch);
-            return Promise.resolve(undefined);
-        }
-        return file
-            .withApiState(() => {
-                return this.octokit.repos
-                    .getContent({
-                        owner: this.store.repoOwner,
-                        repo: this.store.repoName,
-                        path: path,
-                        ref: branch,
-                        _: Date.now() // disable cache
-                    })
-                    .then(
-                        action((res) => {
-                            if (before !== this.store.repoKey) {
-                                return undefined;
-                            }
-                            const { data } = res || {};
-                            if (!data || !('type' in data) || data.type !== 'file') {
-                                // we loaded a directory...
-                                if (Array.isArray(data) && file.isDummy) {
-                                    this._rmFileEntry(file as FileStub);
-                                    return this._handleDirectoryResponse(data, branch, true, false);
-                                }
-                                return undefined;
-                            }
-                            if ('content' in res.data) {
-                                const props = FileStub.ValidateProps(res.data);
-                                if (props) {
-                                    const file = Github.NewFileModel(res.data, res.data.content, this.store);
-                                    if (file.type === 'file_stub') {
-                                        return this.fetchRawContent(file, editAfterFetch, true);
-                                    }
-                                    this._addFileEntry(branch, file);
-                                    if (editAfterFetch) {
-                                        file.setEditing(true);
-                                    }
-                                    return file;
-                                }
-                            }
-                            throw new Error('Invalid file data: missing "content" property');
-                        })
-                    );
-            })
-            .catch(
-                action((err) => {
-                    console.log('Error fetching file', err);
-                    return undefined;
-                })
-            );
-    }
-
-    @action
-    fetchRawContent(
-        file: iFile,
-        editAfterFetch: boolean = false,
-        skipSyncCheck: boolean = false
-    ): Promise<FileModel | BinFile | undefined> {
-        if (!skipSyncCheck && file.isSyncing) {
-            console.log('Already fetching', file.path, file.branch);
-            return Promise.resolve(undefined);
-        }
-
-        const before = this.store.repoKey;
-        return file
-            .withApiState(() => {
-                return this.octokit.git
-                    .getBlob({
-                        owner: this.store.repoOwner,
-                        repo: this.store.repoName,
-                        path: file.path,
-                        ref: file.branch,
-                        file_sha: file.sha,
-                        mediaType: { format: 'raw' },
-                        _: Date.now() // disable cache
-                    })
-                    .then((res) => {
-                        return res.data as any as Uint8Array<ArrayBuffer>;
-                    })
-                    .then(
-                        action((binData) => {
-                            if (before !== this.store.repoKey) {
-                                return undefined;
-                            }
-                            const nFile = Github.NewFileModel(file.props, binData, this.store) as
-                                FileModel | BinFile;
-                            this._addFileEntry(file.branch, nFile);
-                            if (editAfterFetch && nFile.type === 'file') {
-                                nFile.setEditing(true);
-                            }
-                            return nFile;
-                        })
-                    );
-            })
-            .catch(
-                action((err) => {
-                    console.log('Error fetching file', err);
-                    return undefined;
-                })
-            );
-    }
-
-    @action
-    _handleDirectoryResponse(
-        entries: GhTypes['repos']['getContent']['response']['data'],
-        branch: string,
-        loadRecursive: boolean,
-        force: boolean
-    ) {
-        if (!Array.isArray(entries) || entries.length === 0) {
-            return [];
-        }
-        if (!this.entries.has(branch)) {
-            this.entries.set(branch, observable.array([this._createRootDir(branch)], { deep: false }));
-        }
-        const newEntries: FileEntry[] = [];
-        const arr = this.entries.get(branch)!;
-        entries.forEach((entry) => {
-            const old = arr.find((e) => e.path === entry.path);
-            if (old) {
-                if (!force && old.sha === entry.sha) {
-                    newEntries.push(old);
-                    return;
-                }
-                arr.remove(old);
-            }
-            switch (entry.type) {
-                case 'dir':
-                    const dir = new Dir(entry, this.store);
-                    newEntries.push(dir);
-                    arr.push(dir);
-                    break;
-                case 'file':
-                    const fstub = Github.NewFileModel(entry, undefined, this.store);
-                    newEntries.push(fstub);
-                    arr.push(fstub);
-                    break;
-            }
-        });
-        if (loadRecursive && newEntries.length > 0) {
-            this.fetchDirectoryTree(newEntries[0], true);
-        }
-        return newEntries;
-    }
-
-    /**
-     * This method adds the File only to the entries map - it won't create or update the file on GitHub.
-     */
-    @action
-    _addFileEntry(branch: string, file: FileModel | FileStub | BinFile | Dir) {
-        if (!this.entries.has(branch)) {
-            this.entries.set(branch, observable.array([this._createRootDir(branch)], { deep: false }));
-        }
-        const old = this.store.findEntry(branch, file.path);
-        if (old) {
-            if (file.type === old.type && old.sha === file.sha) {
-                return;
-            }
-            this.entries.get(branch)!.remove(old);
-        }
-        this.entries.get(branch)!.push(file);
-    }
-
-    /**
-     * This method removes the File only from the entries map - it won't delete or update the file on GitHub.
-     */
-    @action
-    _rmFileEntry(file: FileModel | FileStub | BinFile | Dir | undefined) {
-        if (!file || !this.entries.has(file.branch)) {
-            return;
-        }
-        this.entries.get(file.branch)!.remove(file);
     }
 
     @action
@@ -869,6 +529,167 @@ class Github {
             this.PRs.remove(current);
         }
         this.PRs.push(pr);
+    }
+
+    protected handleBranchChanged(branch: string) {
+        this.store.findBranch(branch)?.sync();
+    }
+
+    protected readDirectory(branch: string, path: string) {
+        return this.getContent(branch, path).then(({ data }) => (Array.isArray(data) ? data : []));
+    }
+
+    protected readEntry(branch: string, path: string): Promise<ReadResult> {
+        return this.getContent(branch, path).then(async ({ data }) => {
+            if (Array.isArray(data)) {
+                return { type: 'dir', entries: data };
+            }
+            if (data.type !== 'file' || !('content' in data)) {
+                throw new Error(`${path} is no file`);
+            }
+            const props = FileStub.ValidateProps(data);
+            if (!props) {
+                throw new Error(`Invalid file data of ${path}`);
+            }
+            // files larger than 1 MB are delivered without content
+            const content =
+                data.encoding === 'none' ? await this.fetchBlob(props.sha) : base64ToBytes(data.content);
+            return { type: 'file', props, content };
+        });
+    }
+
+    protected writeFile(
+        branch: string,
+        path: string,
+        content: Uint8Array<ArrayBuffer>,
+        sha?: string,
+        commitMessage?: string
+    ) {
+        return convertToBase64(content)
+            .then((base64Content) => {
+                return this.octokit.repos.createOrUpdateFileContents({
+                    owner: this.store.repoOwner,
+                    repo: this.store.repoName,
+                    path: path, // File path in repo
+                    message: commitMessage || (sha ? `Update: ${path}` : `Create ${path}`),
+                    content: base64Content,
+                    branch: branch,
+                    sha: sha
+                });
+            })
+            .then((res) => {
+                const props = FileStub.ValidateProps(res.data.content);
+                return props && { props, created: res.status === 201 };
+            });
+    }
+
+    protected removeFile(file: FileModel | FileStub | BinFile) {
+        return this.octokit.repos
+            .deleteFile({
+                owner: this.store.repoOwner,
+                repo: this.store.repoName,
+                message: `Delete ${file.path}`,
+                path: file.path,
+                sha: file.sha,
+                branch: file.branch
+            })
+            .then(() => undefined);
+    }
+
+    protected writeMove(entry: FileEntry, newPath: string) {
+        // the contents api does not tell the mode, executable files and symlinks become regular files
+        const { mode, type } = entry.type === 'dir' ? TREE_MODE : BLOB_MODE;
+        return this.commitTree(entry.branch, `Move ${entry.path} to ${newPath}`, [
+            { path: entry.path, mode, type, sha: null },
+            { path: newPath, mode, type, sha: entry.sha }
+        ]);
+    }
+
+    protected writeChanges(branch: string, message: string, changes: FileChange[]) {
+        return Promise.all(changes.map((change) => this.toTreeEntry(change))).then((treeEntries) =>
+            this.commitTree(branch, message, treeEntries)
+        );
+    }
+
+    protected rootDirProps(branch: string) {
+        return {
+            path: '/',
+            git_url: null,
+            html_url: `https://github.com/${this.store.repoOwner}/${this.store.repoName}/tree/${branch}`,
+            name: '/',
+            sha: this.store.findBranch(branch)?.sha || '',
+            url: `https://api.github.com/repos/${this.store.repoOwner}/${this.store.repoName}/contents?ref=${branch}`
+        };
+    }
+
+    private getContent(branch: string, path: string) {
+        return this.octokit.repos.getContent({
+            owner: this.store.repoOwner,
+            repo: this.store.repoName,
+            path: path,
+            ref: branch,
+            _: Date.now() // disable cache
+        });
+    }
+
+    private fetchBlob(sha: string) {
+        return this.octokit.git
+            .getBlob({
+                owner: this.store.repoOwner,
+                repo: this.store.repoName,
+                file_sha: sha,
+                mediaType: { format: 'raw' },
+                _: Date.now() // disable cache
+            })
+            .then((res) => res.data as any as Uint8Array<ArrayBuffer>);
+    }
+
+    private async toTreeEntry(change: FileChange): Promise<TreeEntry> {
+        if (change.content === null) {
+            return { path: change.path, ...BLOB_MODE, sha: null };
+        }
+        const binContent =
+            typeof change.content === 'string' ? new TextEncoder().encode(change.content) : change.content;
+        const { data: blob } = await this.octokit.git.createBlob({
+            owner: this.store.repoOwner,
+            repo: this.store.repoName,
+            content: await convertToBase64(binContent),
+            encoding: 'base64'
+        });
+        return { path: change.path, ...BLOB_MODE, sha: blob.sha };
+    }
+
+    /**
+     * Applies the changes to the tree of the branch in a single commit, with the git data api.
+     * See https://docs.github.com/en/rest/git/trees#create-a-tree
+     */
+    private async commitTree(branch: string, message: string, changes: TreeEntry[]) {
+        const repo = { owner: this.store.repoOwner, repo: this.store.repoName };
+        const ref = `heads/${branch}`;
+
+        const { data: head } = await this.octokit.git.getRef({
+            ...repo,
+            ref,
+            // a cached head is not the parent of the new commit when the branch was saved within a minute
+            _: Date.now() // disable cache
+        });
+        const { data: headCommit } = await this.octokit.git.getCommit({
+            ...repo,
+            commit_sha: head.object.sha
+        });
+        const { data: tree } = await this.octokit.git.createTree({
+            ...repo,
+            base_tree: headCommit.tree.sha,
+            tree: changes
+        });
+        const { data: commit } = await this.octokit.git.createCommit({
+            ...repo,
+            message,
+            tree: tree.sha,
+            parents: [head.object.sha]
+        });
+        // fails when the branch changed in the meantime, the changes are not applied then
+        await this.octokit.git.updateRef({ ...repo, ref, sha: commit.sha });
     }
 }
 

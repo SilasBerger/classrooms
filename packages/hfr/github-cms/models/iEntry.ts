@@ -1,9 +1,9 @@
-import { CmsStore } from '../stores/CmsStore';
-import { action, computed, observable } from 'mobx';
-import type { FileType } from './FileStub';
-import Dir from './Dir';
 import { ApiState } from '@tdev-stores/iStore';
+import { action, computed, observable } from 'mobx';
+import { CmsStore } from '../stores/CmsStore';
 import BinFile from './BinFile';
+import Dir from './Dir';
+import type { FileType } from './FileStub';
 
 export interface iEntryProps {
     name: string;
@@ -20,7 +20,8 @@ abstract class iEntry {
 
     readonly name: string;
     readonly path: string;
-    readonly sha: string;
+    /** changes when a loaded file is saved, see `File.markSaved` */
+    @observable accessor sha: string;
     readonly url: string;
     readonly htmlUrl: string | null;
     readonly gitUrl: string | null;
@@ -130,7 +131,10 @@ abstract class iEntry {
         if (this.path === '/') {
             return undefined;
         }
-        const path = this.path.replace(new RegExp(`${this.name}$`), '').replace(/\/+$/, '');
+        const pathWithoutName = this.path.endsWith(this.name)
+            ? this.path.slice(0, -this.name.length)
+            : this.path;
+        const path = pathWithoutName.replace(/\/+$/, '');
         if (path === '') {
             return '/';
         }

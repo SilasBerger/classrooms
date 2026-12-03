@@ -1,15 +1,19 @@
-import React from 'react';
-import clsx from 'clsx';
-import styles from './styles.module.scss';
-import Layout from '@theme/Layout';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import { observer } from 'mobx-react-lite';
-import { Redirect, useHistory } from '@docusaurus/router';
-import { useCmsStore } from '../hooks/useCmsStore';
-import { useLocation } from '@docusaurus/router';
-import CodeBlock from '@theme/CodeBlock';
+import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
+import { Redirect, useHistory, useLocation } from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import Loader from '@tdev-components/Loader';
+import CodeBlock from '@theme/CodeBlock';
+import Layout from '@theme/Layout';
+import clsx from 'clsx';
+import { observer } from 'mobx-react-lite';
+import React from 'react';
+import { useCmsStore } from '../hooks/useCmsStore';
 import { useGithubAccess } from '../hooks/useGithubAccess';
+import { CMS_ROOT } from '../models/cmsLocation';
+import { consumeGithubLoginState } from '../models/githubLogin';
+import styles from './styles.module.scss';
 
 function HomepageHeader() {
     const { siteConfig } = useDocusaurusContext();
@@ -28,19 +32,26 @@ const GhCallback = observer(() => {
     const access = useGithubAccess();
     const location = useLocation();
     const history = useHistory();
-    const code = new URLSearchParams(location.search).get('code');
+    const callbackUrl = useBaseUrl('/gh-callback');
+    const loginUrl = useBaseUrl('/gh-login');
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const state = params.get('state');
     React.useEffect(() => {
-        if (code) {
-            cmsStore.fetchAccessToken(code);
-            history.replace('/gh-callback');
+        if (!code) {
+            return;
         }
+        if (consumeGithubLoginState(state)) {
+            cmsStore.fetchAccessToken(code);
+        }
+        history.replace(callbackUrl);
     }, [history]);
 
     if (!code) {
         if (access === 'access') {
-            return <Redirect to={'/cms'} />;
+            return <Redirect to={CMS_ROOT} />;
         }
-        return <Redirect to={'/gh-login'} />;
+        return <Redirect to={loginUrl} />;
     }
 
     return (
@@ -55,4 +66,13 @@ const GhCallback = observer(() => {
         </Layout>
     );
 });
-export default GhCallback;
+
+/**
+ * The page depends on the `code` in the url, which is unknown when the page is rendered at build time:
+ * it is rendered in the browser only, otherwise hydrating it fails.
+ */
+const GhCallbackPage = () => {
+    return <BrowserOnly fallback={<Loader />}>{() => <GhCallback />}</BrowserOnly>;
+};
+
+export default GhCallbackPage;

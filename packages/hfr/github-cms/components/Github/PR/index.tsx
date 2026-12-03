@@ -1,16 +1,6 @@
-import React from 'react';
-import clsx from 'clsx';
-import styles from './styles.module.scss';
-import { observer } from 'mobx-react-lite';
-import { useCmsStore } from '../../../hooks/useCmsStore';
-import { default as PrModel } from '../../../models/PR';
-import Badge from '@tdev-components/shared/Badge';
-import Icon from '@mdi/react';
-import { Confirm } from '@tdev-components/shared/Button/Confirm';
+import Link from '@docusaurus/Link';
 import {
     mdiCloseCircle,
-    mdiEye,
-    mdiEyeOff,
     mdiLoading,
     mdiRecordCircleOutline,
     mdiSourceBranchSync,
@@ -18,15 +8,23 @@ import {
     mdiSourceMerge,
     mdiSync
 } from '@mdi/js';
+import Icon from '@mdi/react';
+import Badge from '@tdev-components/shared/Badge';
 import Button from '@tdev-components/shared/Button';
-import { ApiState } from '@tdev-stores/iStore';
-import Link from '@docusaurus/Link';
+import { Confirm } from '@tdev-components/shared/Button/Confirm';
 import { SIZE_S, SIZE_XS } from '@tdev-components/shared/iconSizes';
+import { ApiState } from '@tdev-stores/iStore';
+import clsx from 'clsx';
+import { observer } from 'mobx-react-lite';
+import React from 'react';
+import { useCmsStore } from '../../../hooks/useCmsStore';
+import { default as PrModel } from '../../../models/PR';
+import MergeFallback from './MergeFallback';
+import styles from './styles.module.scss';
 
 type PRElements =
     | 'prName'
     | 'reload'
-    | 'preview'
     | 'commits'
     | 'merged'
     | 'closed'
@@ -82,20 +80,6 @@ const PR = observer((props: Props) => {
                 className={clsx(classNames?.reload)}
             />
             <div className={clsx(styles.spacer, classNames?.spacer)}></div>
-            <Button
-                icon={pr.hasPreview ? mdiEye : mdiEyeOff}
-                size={SIZE_S}
-                color={pr.hasPreview ? 'blue' : 'orange'}
-                title={
-                    pr.hasPreview
-                        ? 'Preview wird beim nächsten Speichern veröffentlicht'
-                        : 'Preview wird nicht mehr veröffentlicht'
-                }
-                onClick={() => {
-                    pr.setPreview(!pr.hasPreview);
-                }}
-                className={clsx(classNames?.preview)}
-            />
             {pr.branch && (pr.branch.aheadBy > 0 || pr.branch.behindBy > 0) && (
                 <Badge
                     noPaddingLeft
@@ -160,6 +144,7 @@ const PR = observer((props: Props) => {
                         title={`In den ${github.defaultBranchName}-Branch Mergen: ${pr.mergeableState}`}
                         className={clsx(classNames?.merge)}
                     />
+                    <MergeFallback pr={pr} />
                 </>
             )}
         </div>
