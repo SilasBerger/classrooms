@@ -15,6 +15,16 @@ import {
 import { PluginConfig } from '@docusaurus/types';
 import { VersionOptions } from '@docusaurus/plugin-content-docs';
 import versions from './versions.json' with { type: 'json' };
+import type { Pluggable } from 'unified';
+import enumerateAnswersPlugin from './src/plugins/remark-enumerate-components/plugin';
+import {
+    enumerateAnswersPluginConfig,
+    enumerateAnswersPluginOptions,
+    PageIndexPluginDefaultOptions,
+    pageIndexPluginConfig,
+    recommendedRemarkPlugins
+} from './src/siteConfig/markdownPluginConfigs';
+import pageIndexPlugin from '@tdev/page-index/remark-plugin';
 
 const SCAVENGER_API_BASE_URL = process.env.SCAVENGER_API_BASE_URL;
 const DIRECTUS_URL = process.env.DIRECTUS_URL;
@@ -36,6 +46,37 @@ export const brythonCodePluginConfig: PluginConfig = [
         libDir: '/bry-libs/'
     }
 ];
+
+// Make SelfCheckTaskState (@brr/self-check) show up in the task state overview.
+const enumerateAnswersWithSelfCheckPluginConfig = [
+    enumerateAnswersPlugin,
+    {
+        componentsToEnumerate: [...enumerateAnswersPluginOptions.componentsToEnumerate, 'SelfCheckTaskState']
+    }
+] satisfies Pluggable;
+
+// Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">), so it shows up
+// in the page's task list and the sidebar progress.
+const pageIndexWithSelfCheckPluginConfig = [
+    pageIndexPlugin,
+    {
+        ...PageIndexPluginDefaultOptions,
+        components: [
+            ...PageIndexPluginDefaultOptions.components,
+            { name: 'SelfCheck', attributeName: 'taskStateId', docTypeExtractor: () => 'task_state' }
+        ]
+    }
+] satisfies Pluggable;
+
+const remarkPlugins = recommendedRemarkPlugins.map((plugin) => {
+    if (plugin === enumerateAnswersPluginConfig) {
+        return enumerateAnswersWithSelfCheckPluginConfig;
+    }
+    if (plugin === pageIndexPluginConfig) {
+        return pageIndexWithSelfCheckPluginConfig;
+    }
+    return plugin;
+});
 
 const VERSIONS: { [version: string]: VersionOptions } = {
     current: {
@@ -127,6 +168,7 @@ const getSiteConfig: SiteConfigProvider = () => {
                             ᚶ ${GIT_COMMIT_SHA.substring(0, 7)}</a>`
         },
         onBrokenLinks: 'warn',
+        remarkPlugins: remarkPlugins,
         personalSpaceDocRootId: 'f00a2e3e-c7f9-4dbe-ad02-6546daf72477',
         themeConfig: {
             algolia: {
