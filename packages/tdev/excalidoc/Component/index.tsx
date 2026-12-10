@@ -135,6 +135,7 @@ export const ExcalidocComponent = observer(
                     )}
                 </div>
                 <Editor
+                    key={doc.id}
                     Lib={Lib}
                     documentId={doc.id}
                     libraryItems={props.libraryItems}
