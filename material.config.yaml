@@ -100,8 +100,8 @@ demo-probe:
     as: 04-IN-Biber
   - material: confidential/BYOD-Exam-Env
     as: 99-BYOD-Pruefungsumgebung
-  - material: confidential/Turtle-Mock-Exam-2026
-    as: 100-Probelauf-Programmierprobe
+  - material: confidential/Probe-Turtle-1-GYM30
+    as: 99-Kurzprobe-Programmieren
 30Gm:
   - material: Onboarding-2026
     as: 01-Onboarding
