@@ -27,14 +27,6 @@ pages: []
 draft:
   - material: Programmieren-2-2026
     as: 01-Programmieren-2
-  - material: confidential/Probe-Data-Management-GYM28
-    as: 99-Probe-Data-Management
-  - material: confidential/Probe-Data-Management-GYM28-NP1
-    as: 100-Probe-Data-Management-NP1
-  - material: confidential/HackLab
-    as: 101-HackLab
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
 demo-probe:
   - material: confidential/ExamNet-Demo-Probe/index.mdx
     as: /index.mdx
@@ -81,8 +73,6 @@ demo-probe:
       - index-fms.mdx
   - material: IN-Biber/2026
     as: 04-IN-Biber
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
   - material: confidential/Probe-Turtle-1-GYM30
     as: 99-Kurzprobe-Programmieren
 30Gh:
@@ -98,8 +88,6 @@ demo-probe:
       - index-fms.mdx
   - material: IN-Biber/2026
     as: 04-IN-Biber
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
   - material: confidential/Probe-Turtle-1-GYM30
     as: 99-Kurzprobe-Programmieren
 30Gm:
@@ -130,8 +118,6 @@ demo-probe:
       - index-fms.mdx
   - material: IN-Biber/2026
     as: 04-IN-Biber
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
   - material: confidential/Turtle-Mock-Exam-2026
     as: 100-Probelauf-Programmierprobe
 30mT:
@@ -147,7 +133,5 @@ demo-probe:
       - index-fms.mdx
   - material: IN-Biber/2026
     as: 04-IN-Biber
-  - material: confidential/BYOD-Exam-Env
-    as: 99-BYOD-Pruefungsumgebung
   - material: confidential/Turtle-Mock-Exam-2026
     as: 100-Probelauf-Programmierprobe
