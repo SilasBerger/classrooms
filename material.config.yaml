@@ -118,8 +118,8 @@ demo-probe:
       - index-fms.mdx
   - material: IN-Biber/2026
     as: 04-IN-Biber
-  - material: confidential/Turtle-Mock-Exam-2026
-    as: 100-Probelauf-Programmierprobe
+  - material: confidential/Probe-Turtle-1-GYM30
+    as: 99-Kurzprobe-Programmieren
 30mT:
   - material: Onboarding-2026
     as: 01-Onboarding
