@@ -134,8 +134,9 @@ export const ExcalidocComponent = observer(
                         </>
                     )}
                 </div>
+                {/* Excalidraw reads initialData only on mount: remount per document */}
                 <Editor
-                    key={doc.id}
+                    key={doc.localObjectId}
                     Lib={Lib}
                     documentId={doc.id}
                     libraryItems={props.libraryItems}
