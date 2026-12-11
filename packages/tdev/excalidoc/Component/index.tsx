@@ -38,11 +38,12 @@ export interface Props extends MetaInit, ExcaliProps {}
 const Excalidoc = observer((props: Props) => {
     const meta = React.useMemo(() => new ModelMeta(props), []);
     const doc = useFirstRealMainDocument(props.id, meta);
+    const userStore = useStore('userStore');
 
     if (!doc) {
         return <Loader />;
     }
-    if (!doc.canDisplay) {
+    if (!doc.canDisplay && !userStore.isUserSwitched) {
         return (
             <div>
                 <PermissionsPanel documentRootId={props.id} />
