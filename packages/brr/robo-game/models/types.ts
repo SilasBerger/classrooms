@@ -44,6 +44,7 @@ export interface SlotRef {
 }
 
 export const TILE_COLORS: readonly TileColor[] = ['red', 'green', 'blue'];
+export const COLOR_NAMES: Record<TileColor, string> = { red: 'rot', green: 'grün', blue: 'blau' };
 export const DIRECTIONS: readonly Direction[] = ['up', 'right', 'down', 'left'];
 
 export type TutorialStep =

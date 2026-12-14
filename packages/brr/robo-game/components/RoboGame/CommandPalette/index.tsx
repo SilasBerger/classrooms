@@ -3,7 +3,7 @@ import Icon from '@mdi/react';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
 import RoboGame from '../../../models/RoboGame';
-import { TILE_COLORS } from '../../../models/types';
+import { COLOR_NAMES, TILE_COLORS } from '../../../models/types';
 import CommandIcon, { commandTitle } from '../CommandIcon';
 import parentStyles from '../styles.module.scss';
 import styles from './styles.module.scss';
@@ -12,8 +12,6 @@ interface Props {
     doc: RoboGame;
     highlight?: boolean;
 }
-
-const COLOR_NAMES = { red: 'rot', green: 'grün', blue: 'blau' } as const;
 
 const CommandPalette = observer((props: Props) => {
     const { doc } = props;

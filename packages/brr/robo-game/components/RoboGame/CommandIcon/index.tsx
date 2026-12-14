@@ -1,14 +1,12 @@
 import { mdiFormatPaint } from '@mdi/js';
 import Icon from '@mdi/react';
 import clsx from 'clsx';
-import { Command } from '../../../models/types';
+import { COLOR_NAMES, Command } from '../../../models/types';
 import styles from './styles.module.scss';
 
 interface Props {
     command: Command;
 }
-
-const COLOR_NAMES = { red: 'rot', green: 'grün', blue: 'blau' } as const;
 
 export const commandTitle = (command: Command): string => {
     switch (command.kind) {

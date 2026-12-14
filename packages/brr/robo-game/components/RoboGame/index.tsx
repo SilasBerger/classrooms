@@ -20,12 +20,24 @@ interface Props extends Partial<MetaInit> {
 }
 
 const RoboGame = observer((props: Props) => {
-    const meta = React.useMemo(() => new ModelMeta(props), [props.id, props.level]);
+    const meta = React.useMemo(
+        () => new ModelMeta(props),
+        // `functions` is a new array on every render, so it is compared by its content
+        [
+            props.id,
+            props.level,
+            props.functions?.join(),
+            props.calls,
+            props.paint,
+            props.conditions,
+            props.tutorial
+        ]
+    );
     const doc = useFirstMainDocument(props.id, meta);
     const [ref, animate] = useScrollTo(doc);
 
     React.useEffect(() => {
-        return () => doc?.reset();
+        return () => doc?.resetRun();
     }, [doc]);
 
     if (meta.levelErrors.length > 0) {

@@ -159,9 +159,9 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
 
     @action
     clearProgram() {
-        this.reset();
+        this.resetRun();
         this.selectedSlot = null;
-        this.setData({ program: this.meta.normalize([]), solved: this.solved }, Source.LOCAL);
+        this.setData({ program: this.meta.normalize([]), solved: false }, Source.LOCAL);
     }
 
     slotAt(ref: SlotRef): Slot {
@@ -173,7 +173,10 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
     @action
     play() {
         if (this.isRunFinished) {
-            this.reset();
+            this.resetRun();
+        }
+        if (this.isPlaying) {
+            return;
         }
         this.activeRuns = this.runs;
         this.isPlaying = true;
@@ -199,10 +202,17 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
         this.step();
     }
 
+    /** Stops the run and puts the robots back to the start; not `iDocument.reset()`, the program stays. */
     @action
-    reset() {
+    resetRun() {
         this.pause();
         this.activeRuns = null;
+    }
+
+    @action
+    cleanup(deep?: boolean) {
+        this.pause();
+        super.cleanup(deep);
     }
 
     /* ---------- iTaskableDocument ---------- */
@@ -237,7 +247,8 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
     @action
     private step() {
         this.runs.forEach((run) => run.step());
-        if (this.runStatus === 'solved' && !this.solved) {
+        // e.g. a teacher viewing a student's program may run it, but must not mark it solved
+        if (this.runStatus === 'solved' && !this.solved && this.canEdit) {
             this.setData({ program: this.program, solved: true }, Source.LOCAL);
         }
         if (this.isRunFinished) {
@@ -247,7 +258,7 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
 
     @action
     private setSlot(ref: SlotRef, slot: Slot) {
-        this.reset();
+        this.resetRun();
         const program = this.slots.map((slots, fn) =>
             slots.map((current, idx) => (fn === ref.fn && idx === ref.slot ? slot : current))
         );

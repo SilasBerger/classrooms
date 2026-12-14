@@ -32,16 +32,16 @@
         cursor: default;
     }
     &.red {
-        background: var(--ifm-color-danger);
-        color: white;
+        background: var(--brr-robo-red);
+        color: var(--brr-robo-on-color);
     }
     &.green {
-        background: var(--ifm-color-success);
-        color: white;
+        background: var(--brr-robo-green);
+        color: var(--brr-robo-on-color);
     }
     &.blue {
-        background: var(--ifm-color-info-dark);
-        color: white;
+        background: var(--brr-robo-blue);
+        color: var(--brr-robo-on-color);
     }
     &.selected {
         outline: 3px solid var(--ifm-color-primary);

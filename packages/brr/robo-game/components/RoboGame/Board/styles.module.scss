@@ -8,13 +8,13 @@
 .tile {
     transition: fill 0.2s;
     &.red {
-        fill: var(--ifm-color-danger);
+        fill: var(--brr-robo-red);
     }
     &.green {
-        fill: var(--ifm-color-success);
+        fill: var(--brr-robo-green);
     }
     &.blue {
-        fill: var(--ifm-color-info-dark);
+        fill: var(--brr-robo-blue);
     }
 }
 

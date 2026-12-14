@@ -28,7 +28,7 @@ const Controls = observer((props: Props) => {
                 />
             )}
             <Button icon={mdiStepForward} onClick={() => doc.stepOnce()} title="Ein Schritt" />
-            <Button icon={mdiRestart} onClick={() => doc.reset()} title="Zurück zum Start" />
+            <Button icon={mdiRestart} onClick={() => doc.resetRun()} title="Zurück zum Start" />
             <Button
                 icon={mdiDeleteSweep}
                 color="red"

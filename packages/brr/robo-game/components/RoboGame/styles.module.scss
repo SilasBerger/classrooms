@@ -1,4 +1,9 @@
 .roboGame {
+    --brr-robo-red: var(--ifm-color-danger);
+    --brr-robo-green: var(--ifm-color-success);
+    --brr-robo-blue: var(--ifm-color-info-dark);
+    /* icons on a colored tile or button */
+    --brr-robo-on-color: white;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

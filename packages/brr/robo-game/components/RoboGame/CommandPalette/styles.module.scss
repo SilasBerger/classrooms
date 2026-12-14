@@ -45,13 +45,13 @@
         opacity: 0.5;
     }
     &.red {
-        background: var(--ifm-color-danger);
+        background: var(--brr-robo-red);
     }
     &.green {
-        background: var(--ifm-color-success);
+        background: var(--brr-robo-green);
     }
     &.blue {
-        background: var(--ifm-color-info-dark);
+        background: var(--brr-robo-blue);
     }
     &.active {
         outline: 3px solid var(--ifm-color-primary);
