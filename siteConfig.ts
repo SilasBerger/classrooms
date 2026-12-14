@@ -55,15 +55,16 @@ const enumerateAnswersWithSelfCheckPluginConfig = [
     }
 ] satisfies Pluggable;
 
-// Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">), so it shows up
-// in the page's task list and the sidebar progress.
-const pageIndexWithSelfCheckPluginConfig = [
+// Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">) and RoboGame puzzles,
+// so they show up in the page's task list and the sidebar progress.
+const pageIndexWithExtraComponentsPluginConfig = [
     pageIndexPlugin,
     {
         ...PageIndexPluginDefaultOptions,
         components: [
             ...PageIndexPluginDefaultOptions.components,
-            { name: 'SelfCheck', attributeName: 'taskStateId', docTypeExtractor: () => 'task_state' }
+            { name: 'SelfCheck', attributeName: 'taskStateId', docTypeExtractor: () => 'task_state' },
+            { name: 'RoboGame', docTypeExtractor: () => 'robo_game' }
         ]
     }
 ] satisfies Pluggable;
@@ -73,7 +74,7 @@ const remarkPlugins = recommendedRemarkPlugins.map((plugin) => {
         return enumerateAnswersWithSelfCheckPluginConfig;
     }
     if (plugin === pageIndexPluginConfig) {
-        return pageIndexWithSelfCheckPluginConfig;
+        return pageIndexWithExtraComponentsPluginConfig;
     }
     return plugin;
 });
@@ -234,7 +235,8 @@ const getSiteConfig: SiteConfigProvider = () => {
             require.resolve('@tdev/text-message/register'),
             require.resolve('@tdev/pyodide-code/register'),
             require.resolve('@tdev/brython-code/register'),
-            require.resolve('@tdev/page-read-check/register')
+            require.resolve('@tdev/page-read-check/register'),
+            require.resolve('@brr/robo-game/register')
         ]
     };
 };

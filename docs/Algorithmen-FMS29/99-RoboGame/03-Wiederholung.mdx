@@ -1,0 +1,82 @@
+---
+page_id: e7823fcf-668b-4777-90f0-29fc6b66b25f
+draft: true
+---
+
+import RoboGame from '@brr/robo-game/components/RoboGame';
+
+# Wiederholungs-Rätsel
+
+Jetzt gibt es einen neuen Befehl: __F1__. Steht er in `F1`, beginnt der Roboter wieder beim ersten Befehl von `F1`. So wiederholt sich das Programm, bis alle Sterne eingesammelt sind (oder der Roboter vom Weg abkommt).
+
+## Rätsel 1
+
+<RoboGame
+    id="754a0978-a0a6-44cc-9acf-fcd34b1a6c5a"
+    functions={[2]}
+    calls
+    level={`
+        b> b b b b b b b b B
+    `}
+/>
+
+## Rätsel 2
+
+<RoboGame
+    id="a5652a2e-9778-42bc-a467-417c43e80fbd"
+    functions={[5]}
+    calls
+    level={`
+        b> b . . .
+        .  b b . .
+        .  . b b .
+        .  . . b b
+        .  . . . B
+    `}
+/>
+
+## Rätsel 3
+
+<RoboGame
+    id="5b70937a-4e2b-4926-9dd7-26cb48e36c20"
+    functions={[5]}
+    calls
+    level={`
+        b> b b B
+        b  . . b
+        b  . . b
+        B  b b B
+    `}
+/>
+
+## Rätsel 4
+
+:::info[Wiederholung mit Verzweigung]
+Ab hier gibt es wieder Bedingungen («nur wenn»). Ein Befehl mit Bedingung wird bei jeder Wiederholung neu geprüft.
+:::
+
+<RoboGame
+    id="d5095366-db40-4548-b022-b77e1bf188bb"
+    functions={[4]}
+    calls
+    conditions
+    level={`
+        b> b b r . .
+        .  . . b . .
+        .  . . g b r
+        .  . . . . B
+    `}
+/>
+
+## Rätsel 5
+
+<RoboGame
+    id="382c3ebb-b2de-4b50-a8d0-ee1992dfcc39"
+    functions={[3]}
+    calls
+    conditions
+    level={`
+        .  . b> b b g
+        B  b b  b b g
+    `}
+/>

@@ -1,0 +1,64 @@
+---
+page_id: 8c0aff22-a125-45e2-ab6e-c2d58a1aa10a
+---
+
+import RoboGame from '@brr/robo-game/components/RoboGame';
+
+# Verzweigungs-Rätsel
+
+Jetzt gibt es **mehrere Spielfelder**, aber nur **ein Programm**. Es muss auf allen Spielfeldern funktionieren.
+
+Dafür kann ein Befehl eine **Bedingung** haben: Wählen Sie bei «nur wenn» eine Farbe, wird der Befehl nur ausgeführt, wenn der Roboter auf einem Feld dieser Farbe steht. Sonst wird er übersprungen.
+
+## Rätsel 1
+
+<RoboGame
+    id="1f987b71-0128-433e-ba7b-8f04fee36deb"
+    functions={[4]}
+    conditions
+    level={`
+        b> r
+        .  B
+        ---
+        .  B
+        b> g
+    `}
+/>
+
+## Rätsel 2
+
+<RoboGame
+    id="9e2e69b4-223a-4a6f-8201-ec750251942c"
+    functions={[4]}
+    conditions
+    level={`
+        b> b b B
+        ---
+        b> r
+        .  B
+        ---
+        b> b r
+        .  . B
+    `}
+/>
+
+## Rätsel 3
+
+<RoboGame
+    id="57e76f58-4b14-4dcd-a1b3-24ff93c32a7f"
+    functions={[7]}
+    conditions
+    level={`
+        .  . .
+        b> r .
+        .  g B
+        ---
+        B  g .
+        b> g .
+        .  . .
+        ---
+        .  . .
+        b> b r
+        .  . B
+    `}
+/>
