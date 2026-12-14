@@ -9,7 +9,7 @@ import RoboGame from '@brr/robo-game/components/RoboGame';
 Ein Programmier-Puzzle, angelehnt an [RoboZZle](http://www.robozzle.com): Ein Roboter soll alle Sterne auf einem Spielfeld einsammeln. Die Schülerinnen und Schüler stellen dazu ein Programm aus wenigen Befehlen zusammen. Das Programm wird als Dokument vom Typ `robo_game` gespeichert; ein gelöstes Rätsel zählt in der Aufgabenübersicht als erledigt.
 
 <RoboGame
-    id="c19a701f-03a0-473b-a1f8-6786b1d403c1"
+    id="4cc7b552-09b8-4fd6-85b1-b0fa21e2fb59"
     functions={[4]}
     calls
     conditions
@@ -41,8 +41,10 @@ Rätsel sind für Schülerinnen und Schüler gesperrt und zeigen «Dieses Rätse
 
 Auch ein Tutorial oder ein Beispiel muss freigegeben werden.
 
+Gesperrte Rätsel zählen im Fortschritt der Seite schon mit. Eine Seite wird für Schülerinnen und Schüler also erst «erledigt», wenn alle ihre Rätsel freigegeben und gelöst sind. Geben Sie die Rätsel einer Seite deshalb am besten zusammen frei.
+
 :::warning[Erster Aufruf zählt]
-Die Sperre wird beim ersten Aufruf in der Datenbank gespeichert. Rätsel, die schon vor dieser Funktion aufgerufen wurden, bleiben offen; sie brauchen eine neue `id`.
+Der Zugriff auf ein Rätsel wird beim ersten Aufruf in der Datenbank festgelegt und später nicht mehr angepasst. Ein Rätsel, das vor der Einführung der Sperre schon einmal aufgerufen wurde, bleibt deshalb offen und braucht eine neue `id`.
 :::
 
 Die Rätsel stehen im Quelltext und im JavaScript der Seite. Wer sucht, findet sie also auch ohne Freigabe; die Lösungen sind nirgends gespeichert.

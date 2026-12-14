@@ -1,5 +1,3 @@
-import { mdiLockOutline } from '@mdi/js';
-import Icon from '@mdi/react';
 import PermissionsPanel from '@tdev-components/PermissionsPanel';
 import AccessBadge from '@tdev-components/PermissionsPanel/AccessBadge';
 import { useStore } from '@tdev-hooks/useStore';
@@ -12,7 +10,7 @@ interface Props {
 }
 
 /** Lets teachers release a locked puzzle, the same way as a `Restricted` section. */
-export const ReleaseControls = observer((props: Props) => {
+const ReleaseControls = observer((props: Props) => {
     const userStore = useStore('userStore');
     const { docRoot } = props;
     return (
@@ -30,11 +28,4 @@ export const ReleaseControls = observer((props: Props) => {
     );
 });
 
-export const LockedPlaceholder = () => {
-    return (
-        <div className={styles.placeholder}>
-            <Icon path={mdiLockOutline} size={1} />
-            Dieses Rätsel ist noch nicht freigeschaltet.
-        </div>
-    );
-};
+export default ReleaseControls;

@@ -57,7 +57,7 @@ const enumerateAnswersWithSelfCheckPluginConfig = [
 
 // Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">) and RoboGame puzzles,
 // so they show up in the page's task list and the sidebar progress.
-const pageIndexWithSelfCheckPluginConfig = [
+const pageIndexWithExtraComponentsPluginConfig = [
     pageIndexPlugin,
     {
         ...PageIndexPluginDefaultOptions,
@@ -74,7 +74,7 @@ const remarkPlugins = recommendedRemarkPlugins.map((plugin) => {
         return enumerateAnswersWithSelfCheckPluginConfig;
     }
     if (plugin === pageIndexPluginConfig) {
-        return pageIndexWithSelfCheckPluginConfig;
+        return pageIndexWithExtraComponentsPluginConfig;
     }
     return plugin;
 });

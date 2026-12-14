@@ -14,8 +14,9 @@ import { MetaInit, ModelMeta } from '../../models/ModelMeta';
 import Board from './Board';
 import CommandPalette from './CommandPalette';
 import Controls from './Controls';
+import LockedPlaceholder from './LockedPlaceholder';
 import ProgramEditor from './ProgramEditor';
-import { LockedPlaceholder, ReleaseControls } from './Release';
+import ReleaseControls from './ReleaseControls';
 import SolveState from './SolveState';
 import styles from './styles.module.scss';
 import TutorialHint from './TutorialHint';
@@ -27,19 +28,7 @@ interface Props extends Partial<MetaInit> {
 }
 
 const RoboGame = observer((props: Props) => {
-    const meta = React.useMemo(
-        () => new ModelMeta(props),
-        // `functions` is a new array on every render, so it is compared by its content
-        [
-            props.id,
-            props.level,
-            props.functions?.join(),
-            props.calls,
-            props.paint,
-            props.conditions,
-            props.tutorial
-        ]
-    );
+    const meta = React.useMemo(() => new ModelMeta(props), [props.id]);
     // Puzzles stay hidden from students until a teacher grants access in the permissions panel.
     // Only applies when the document root is created, i.e. on the first visit by anyone.
     const access = React.useMemo(() => ({ access: Access.None_DocumentRoot }), []);
@@ -73,9 +62,6 @@ const RoboGame = observer((props: Props) => {
                 </ul>
             </div>
         );
-    }
-    if (!doc) {
-        return null;
     }
     if (!isElevated) {
         // Signed-out visitors cannot be granted access, so they always see the placeholder.

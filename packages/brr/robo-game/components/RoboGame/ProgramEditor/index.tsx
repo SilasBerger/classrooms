@@ -12,8 +12,12 @@ interface Props {
 
 const ProgramEditor = observer((props: Props) => {
     const { doc } = props;
-    // with several boards, conditional calls can make the boards run different slots
-    const executed = (doc.activeRuns ?? []).map((run) => run.executed).filter((slot) => !!slot);
+    // with several boards, conditional calls can make the boards run different slots;
+    // while running, boards that are already finished no longer show their last slot
+    const executed = (doc.activeRuns ?? [])
+        .filter((run) => doc.runStatus !== 'running' || !run.isFinished)
+        .map((run) => run.executed)
+        .filter((slot) => !!slot);
 
     return (
         <div className={styles.program}>
