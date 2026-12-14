@@ -1,0 +1,12 @@
+.hint {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    /* room for the longest hint, so the controls below do not jump between steps */
+    min-height: 4.5rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--ifm-color-primary);
+    border-radius: var(--ifm-global-radius);
+    background: var(--ifm-color-primary-contrast-background);
+    color: var(--ifm-color-primary-contrast-foreground);
+}

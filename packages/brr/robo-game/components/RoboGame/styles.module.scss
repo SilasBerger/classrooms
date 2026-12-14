@@ -1,0 +1,98 @@
+.roboGame {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: var(--ifm-leading);
+    padding: 0.75rem;
+    border: 1px solid var(--ifm-color-emphasis-300);
+    border-radius: var(--ifm-global-radius);
+    transition: box-shadow 0.3s;
+    &.animate {
+        box-shadow: 0 0 0 3px var(--ifm-color-primary);
+    }
+}
+
+.boardFrame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px solid var(--ifm-color-emphasis-300);
+    border-radius: var(--ifm-global-radius);
+    background: var(--ifm-color-emphasis-100);
+}
+
+.boards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1.5rem;
+}
+
+.board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.boardLabel {
+    font-size: 0.85rem;
+    color: var(--ifm-color-emphasis-700);
+}
+
+.status {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.title {
+    font-weight: bold;
+}
+
+.message {
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--ifm-global-radius);
+    &.solved {
+        background: var(--ifm-color-success-contrast-background);
+        color: var(--ifm-color-success-contrast-foreground);
+    }
+    &.failed {
+        background: var(--ifm-color-danger-contrast-background);
+        color: var(--ifm-color-danger-contrast-foreground);
+    }
+}
+
+.programHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.heading {
+    font-weight: bold;
+}
+
+/* shared by the subcomponents to point beginners at the next control */
+.pulse {
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 var(--ifm-color-primary);
+    }
+    50% {
+        box-shadow: 0 0 0 5px var(--ifm-color-primary-lightest);
+    }
+}

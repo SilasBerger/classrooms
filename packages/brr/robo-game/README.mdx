@@ -1,0 +1,71 @@
+---
+page_id: 2f02dff0-74f6-4e82-bbb8-5d601486d299
+---
+
+import RoboGame from '@brr/robo-game/components/RoboGame';
+
+# RoboGame
+
+Ein Programmier-Puzzle, angelehnt an [RoboZZle](http://www.robozzle.com): Ein Roboter soll alle Sterne auf einem Spielfeld einsammeln. Die Schülerinnen und Schüler stellen dazu ein Programm aus wenigen Befehlen zusammen. Das Programm wird als Dokument vom Typ `robo_game` gespeichert; ein gelöstes Rätsel zählt in der Aufgabenübersicht als erledigt.
+
+<RoboGame
+    id="c19a701f-03a0-473b-a1f8-6786b1d403c1"
+    functions={[4]}
+    calls
+    conditions
+    level={`
+        b> b b r
+        .  . . b
+        .  . . B
+    `}
+/>
+
+## Verwendung
+
+```mdx
+import RoboGame from '@brr/robo-game/components/RoboGame';
+
+<RoboGame
+    id="<uuid>"
+    functions={[5]}
+    level={`
+        b> b b
+        .  . B
+    `}
+/>
+```
+
+## Level
+
+Pro Feld ein Zeichen, getrennt durch Leerzeichen; jede Zeile ist eine Zeile des Spielfelds.
+
+| Zeichen | Bedeutung |
+| --- | --- |
+| `.` | kein Feld |
+| `r`, `g`, `b` | rotes, grünes, blaues Feld |
+| `R`, `G`, `B` | Feld mit Stern |
+| `b>`, `b<`, `b^`, `bv` | Startfeld des Roboters mit Blickrichtung |
+
+Mehrere Spielfelder werden durch eine Zeile `---` getrennt. Das Programm muss dann auf allen Spielfeldern funktionieren; so braucht es Verzweigungen, auch ohne Wiederholung.
+
+Fehler im Level (unbekannte Zeichen, kein oder mehrere Roboter, keine Sterne) werden anstelle des Spiels angezeigt.
+
+## Eigenschaften
+
+| Eigenschaft | Standard | Bedeutung |
+| --- | --- | --- |
+| `id` | | UUID des Dokuments |
+| `level` | | Spielfeld, siehe oben |
+| `functions` | `[5]` | Anzahl Plätze pro Funktion: `[5, 3]` gibt `F1` mit 5 und `F2` mit 3 Plätzen |
+| `calls` | bei mehr als einer Funktion | Befehle `F1`, `F2`, … zum Aufrufen von Funktionen |
+| `conditions` | `false` | Farbbedingungen («nur wenn») für Befehle |
+| `paint` | `false` | Befehle zum Anmalen des aktuellen Felds |
+| `tutorial` | `false` | Hinweise Schritt für Schritt für den Einstieg |
+| `title` | | Titel über dem Spiel |
+| `readonly` | `false` | Programm nur anzeigen |
+
+## Ablauf
+
+- Der Roboter beginnt mit `F1` und führt die Befehle der Reihe nach aus; leere Plätze werden übersprungen.
+- Ein Aufruf am Ende einer Funktion ersetzt diese (Endrekursion), damit `F1` am Ende von `F1` beliebig oft wiederholt.
+- Das Spiel endet, wenn alle Sterne eingesammelt sind, der Roboter vom Weg abkommt, das Programm fertig ist oder nach 1000 Schritten.

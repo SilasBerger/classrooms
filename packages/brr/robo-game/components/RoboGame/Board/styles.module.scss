@@ -1,0 +1,43 @@
+.board {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ifm-global-radius);
+    background: var(--ifm-color-emphasis-200);
+}
+
+.tile {
+    transition: fill 0.2s;
+    &.red {
+        fill: var(--ifm-color-danger);
+    }
+    &.green {
+        fill: var(--ifm-color-success);
+    }
+    &.blue {
+        fill: var(--ifm-color-info-dark);
+    }
+}
+
+.star {
+    fill: var(--ifm-color-warning-lightest);
+    stroke: var(--ifm-color-warning-darkest);
+    stroke-width: 1;
+}
+
+.robot {
+    transition: transform 0.25s ease-in-out;
+    .body {
+        fill: var(--ifm-color-emphasis-900);
+        stroke: var(--ifm-color-emphasis-0);
+        stroke-width: 2;
+    }
+    .nose {
+        fill: var(--ifm-color-emphasis-900);
+    }
+    .eye {
+        fill: var(--ifm-color-emphasis-0);
+    }
+    &.crashed .body {
+        fill: var(--ifm-color-danger-darkest);
+    }
+}

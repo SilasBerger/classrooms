@@ -1,0 +1,57 @@
+.program {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.function {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.label {
+    width: 2rem;
+    font-weight: bold;
+}
+
+.slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: 2px solid var(--ifm-color-emphasis-400);
+    border-radius: 6px;
+    background: var(--ifm-background-surface-color);
+    color: var(--ifm-font-color-base);
+    cursor: pointer;
+    &:disabled {
+        cursor: default;
+    }
+    &.red {
+        background: var(--ifm-color-danger);
+        color: white;
+    }
+    &.green {
+        background: var(--ifm-color-success);
+        color: white;
+    }
+    &.blue {
+        background: var(--ifm-color-info-dark);
+        color: white;
+    }
+    &.selected {
+        outline: 3px solid var(--ifm-color-primary);
+        outline-offset: 1px;
+    }
+    &.executed {
+        border-color: var(--ifm-color-warning-dark);
+        box-shadow: 0 0 0 3px var(--ifm-color-warning);
+    }
+    &.skipped {
+        opacity: 0.5;
+    }
+}

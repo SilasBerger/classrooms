@@ -1,0 +1,31 @@
+---
+page_id: b31cab58-1dc6-4967-9391-bf79f7c1234e
+draft: true
+---
+
+import RoboGame from '@brr/robo-game/components/RoboGame';
+
+# RoboGame of the Day
+Im RoboGame steuern Sie einen kleinen Roboter über ein Spielfeld. Ziel ist es, **alle Sterne einzusammeln**. Dazu schreiben Sie ein Programm aus wenigen Befehlen und lassen es den Roboter dann ausführen. Sie können also nicht während des Spiels eingreifen, sondern müssen vorher planen.
+
+## Tutorial
+
+Folgen Sie den Hinweisen über dem Spielfeld. Ziel: Der Roboter soll den Stern einsammeln.
+
+<RoboGame
+    id="9b766f2e-0569-49e7-a12e-425f659f2bb2"
+    functions={[3]}
+    tutorial
+    level={`
+        b> b
+        .  B
+    `}
+/>
+
+## Rätsel
+
+Die Rätsel werden mit der Zeit schwieriger: Zuerst genügt eine einfache **Sequenz** von Befehlen, später kommen **Verzweigungen**, **Wiederholungen** und **Unterprogramme** dazu. Los geht es mit den [Sequenz-Rätseln](./01-Sequenz.mdx).
+
+:::info[Inspiration]
+Das RoboGame ist angelehnt an [RoboZZle](http://www.robozzle.com), ein Programmier-Puzzle von Igor Ostrovsky.
+:::
