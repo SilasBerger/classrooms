@@ -1,4 +1,4 @@
-import { mdiCheckCircle, mdiFlashTriangle } from '@mdi/js';
+import { mdiFlashTriangle } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useFirstMainDocument } from '@tdev-hooks/useFirstMainDocument';
 import { useScrollTo } from '@tdev-hooks/useScrollTo';
@@ -10,6 +10,7 @@ import Board from './Board';
 import CommandPalette from './CommandPalette';
 import Controls from './Controls';
 import ProgramEditor from './ProgramEditor';
+import SolveState from './SolveState';
 import styles from './styles.module.scss';
 import TutorialHint from './TutorialHint';
 
@@ -65,14 +66,7 @@ const RoboGame = observer((props: Props) => {
             <div className={styles.boardFrame}>
                 <div className={styles.status}>
                     {props.title && <span className={styles.title}>{props.title}</span>}
-                    {doc.solved && (
-                        <Icon
-                            path={mdiCheckCircle}
-                            size={0.9}
-                            color="var(--ifm-color-success)"
-                            title="Gelöst"
-                        />
-                    )}
+                    <SolveState doc={doc} />
                     {doc.isDummy && (
                         <Icon
                             path={mdiFlashTriangle}

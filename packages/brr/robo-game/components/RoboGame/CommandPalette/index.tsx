@@ -17,7 +17,7 @@ const CommandPalette = observer((props: Props) => {
     const { doc } = props;
     const { meta } = doc;
     const selected = doc.selectedSlot && doc.slotAt(doc.selectedSlot);
-    const disabled = !doc.selectedSlot || doc.isPlaying || !doc.canEdit;
+    const disabled = !doc.selectedSlot || doc.isPlaying || !doc.canEditProgram;
 
     return (
         <fieldset className={clsx(styles.palette, props.highlight && parentStyles.pulse)}>

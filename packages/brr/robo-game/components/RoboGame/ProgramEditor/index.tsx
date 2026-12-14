@@ -38,7 +38,7 @@ const ProgramEditor = observer((props: Props) => {
                                     props.highlightFirstSlot && fn === 0 && idx === 0 && parentStyles.pulse
                                 )}
                                 onClick={() => doc.selectSlot(isSelected ? null : { fn, slot: idx })}
-                                disabled={doc.isPlaying || !doc.canEdit}
+                                disabled={doc.isPlaying || !doc.canEditProgram}
                                 title={`F${fn + 1}, Platz ${idx + 1}`}
                             >
                                 {slot && <CommandIcon command={slot.command} />}

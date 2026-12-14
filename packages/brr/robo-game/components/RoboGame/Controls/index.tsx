@@ -1,5 +1,6 @@
-import { mdiDeleteSweep, mdiPause, mdiPlay, mdiRestart, mdiStepForward } from '@mdi/js';
+import { mdiDeleteSweep, mdiPause, mdiPlay, mdiRestart, mdiRestore, mdiStepForward } from '@mdi/js';
 import Button from '@tdev-components/shared/Button';
+import { Confirm } from '@tdev-components/shared/Button/Confirm';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
 import RoboGame from '../../../models/RoboGame';
@@ -29,14 +30,29 @@ const Controls = observer((props: Props) => {
             )}
             <Button icon={mdiStepForward} onClick={() => doc.stepOnce()} title="Ein Schritt" />
             <Button icon={mdiRestart} onClick={() => doc.resetRun()} title="Zurück zum Start" />
-            <Button
-                icon={mdiDeleteSweep}
-                color="red"
-                onClick={() => doc.clearProgram()}
-                disabled={doc.isPlaying || !doc.canEdit}
-                title="Programm löschen"
-                className={styles.clear}
-            />
+            {doc.solved ? (
+                <Confirm
+                    text="Zurücksetzen"
+                    title="Programm löschen und das Rätsel neu beginnen"
+                    icon={mdiRestore}
+                    iconSide="left"
+                    color="secondary"
+                    confirmText="Wirklich zurücksetzen?"
+                    confirmColor="red"
+                    onConfirm={() => doc.clearProgram()}
+                    disabled={doc.isPlaying || !doc.canEdit}
+                    className={styles.clear}
+                />
+            ) : (
+                <Button
+                    icon={mdiDeleteSweep}
+                    color="red"
+                    onClick={() => doc.clearProgram()}
+                    disabled={doc.isPlaying || !doc.canEditProgram}
+                    title="Programm löschen"
+                    className={styles.clear}
+                />
+            )}
         </div>
     );
 });

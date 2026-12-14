@@ -1,5 +1,5 @@
 import { mdiRobot, mdiRobotOutline } from '@mdi/js';
-import { Document as DocumentProps, Factory, TypeDataMapping } from '@tdev-api/document';
+import { Document as DocumentProps, Factory, StateType, TypeDataMapping } from '@tdev-api/document';
 import iDocument, { Source } from '@tdev-models/iDocument';
 import { iTaskableDocument } from '@tdev-models/iTaskableDocument';
 import DocumentStore from '@tdev-stores/DocumentStore';
@@ -121,10 +121,28 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
         return filled < slots.length ? 'fillProgram' : 'start';
     }
 
+    /** A solved program is locked, like a finished quiz; `clearProgram()` unlocks it again. */
+    @computed
+    get canEditProgram() {
+        return this.canEdit && !this.solved;
+    }
+
+    /** Shown with the icons of a TaskState, so solving looks like ticking off a task. */
+    @computed
+    get taskState(): StateType {
+        if (this.solved) {
+            return 'checked';
+        }
+        return this.slots.flat().some((slot) => slot) ? 'progress-check' : 'unset';
+    }
+
     /* ---------- editing ---------- */
 
     @action
     selectSlot(ref: SlotRef | null) {
+        if (ref && !this.canEditProgram) {
+            return;
+        }
         this.selectedSlot = ref;
     }
 
@@ -157,6 +175,7 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
         this.setSlot(this.selectedSlot, null);
     }
 
+    /** Empties the program and marks the puzzle as unsolved again. */
     @action
     clearProgram() {
         this.resetRun();
@@ -249,6 +268,7 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
         this.runs.forEach((run) => run.step());
         // e.g. a teacher viewing a student's program may run it, but must not mark it solved
         if (this.runStatus === 'solved' && !this.solved && this.canEdit) {
+            this.selectedSlot = null;
             this.setData({ program: this.program, solved: true }, Source.LOCAL);
         }
         if (this.isRunFinished) {
@@ -258,6 +278,9 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
 
     @action
     private setSlot(ref: SlotRef, slot: Slot) {
+        if (!this.canEditProgram) {
+            return;
+        }
         this.resetRun();
         const program = this.slots.map((slots, fn) =>
             slots.map((current, idx) => (fn === ref.fn && idx === ref.slot ? slot : current))
