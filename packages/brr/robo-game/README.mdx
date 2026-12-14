@@ -35,6 +35,18 @@ import RoboGame from '@brr/robo-game/components/RoboGame';
 />
 ```
 
+## Freigabe
+
+Rätsel sind für Schülerinnen und Schüler gesperrt und zeigen «Dieses Rätsel ist noch nicht freigeschaltet.». Lehrpersonen sehen das Rätsel immer und geben es oben rechts im Spielfeld frei, wie bei `Restricted`: Schreibrecht (RW) für eine Klasse oder Person. Die Freigabe erscheint ohne Neuladen.
+
+Auch ein Tutorial oder ein Beispiel muss freigegeben werden.
+
+:::warning[Erster Aufruf zählt]
+Die Sperre wird beim ersten Aufruf in der Datenbank gespeichert. Rätsel, die schon vor dieser Funktion aufgerufen wurden, bleiben offen; sie brauchen eine neue `id`.
+:::
+
+Die Rätsel stehen im Quelltext und im JavaScript der Seite. Wer sucht, findet sie also auch ohne Freigabe; die Lösungen sind nirgends gespeichert.
+
 ## Level
 
 Pro Feld ein Zeichen, getrennt durch Leerzeichen; jede Zeile ist eine Zeile des Spielfelds.

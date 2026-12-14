@@ -1,0 +1,21 @@
+.releaseControls {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 8rem;
+    margin-bottom: var(--ifm-paragraph-margin-bottom);
+    border: 1px dashed var(--ifm-color-emphasis-400);
+    border-radius: var(--ifm-global-radius);
+    background-color: var(--ifm-color-emphasis-100);
+    color: var(--ifm-color-emphasis-700);
+}
