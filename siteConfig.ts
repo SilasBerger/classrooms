@@ -55,15 +55,16 @@ const enumerateAnswersWithSelfCheckPluginConfig = [
     }
 ] satisfies Pluggable;
 
-// Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">), so it shows up
-// in the page's task list and the sidebar progress.
+// Index the SelfCheck task state (id lives in <SelfCheck taskStateId="…">) and RoboGame puzzles,
+// so they show up in the page's task list and the sidebar progress.
 const pageIndexWithSelfCheckPluginConfig = [
     pageIndexPlugin,
     {
         ...PageIndexPluginDefaultOptions,
         components: [
             ...PageIndexPluginDefaultOptions.components,
-            { name: 'SelfCheck', attributeName: 'taskStateId', docTypeExtractor: () => 'task_state' }
+            { name: 'SelfCheck', attributeName: 'taskStateId', docTypeExtractor: () => 'task_state' },
+            { name: 'RoboGame', docTypeExtractor: () => 'robo_game' }
         ]
     }
 ] satisfies Pluggable;

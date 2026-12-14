@@ -1,5 +1,6 @@
-import { mdiRobot, mdiRobotOutline } from '@mdi/js';
 import { Document as DocumentProps, Factory, StateType, TypeDataMapping } from '@tdev-api/document';
+import { mdiColor } from '@tdev-components/EditingOverview';
+import { mdiIcon } from '@tdev-components/documents/TaskState';
 import iDocument, { Source } from '@tdev-models/iDocument';
 import { iTaskableDocument } from '@tdev-models/iTaskableDocument';
 import DocumentStore from '@tdev-stores/DocumentStore';
@@ -7,6 +8,14 @@ import { action, computed, observable, observableRef } from 'mobx';
 import { ModelMeta } from './ModelMeta';
 import RoboRun, { RunStatus } from './RoboRun';
 import { Command, Program, Slot, SlotRef, TileColor, TutorialStep } from './types';
+
+export type SolveStateType = Extract<StateType, 'unset' | 'progress-check' | 'checked'>;
+
+export const SOLVE_STATE_TITLES: Record<SolveStateType, string> = {
+    unset: 'Noch nicht begonnen',
+    'progress-check': 'In Arbeit',
+    checked: 'Gelöst'
+};
 
 export const createModel: Factory<'robo_game'> = (data, store) => {
     return new RoboGame(data, store);
@@ -129,7 +138,7 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
 
     /** Shown with the icons of a TaskState, so solving looks like ticking off a task. */
     @computed
-    get taskState(): StateType {
+    get taskState(): SolveStateType {
         if (this.solved) {
             return 'checked';
         }
@@ -250,10 +259,11 @@ class RoboGame extends iDocument<'robo_game'> implements iTaskableDocument<'robo
 
     @computed
     get editingIconState() {
-        if (this.solved) {
-            return { path: mdiRobot, color: 'var(--ifm-color-success)', title: 'Gelöst' };
-        }
-        return { path: mdiRobotOutline, color: 'var(--ifm-color-gray-500)', title: 'Noch nicht gelöst' };
+        return {
+            path: mdiIcon[this.taskState],
+            color: `var(${mdiColor[this.taskState]})`,
+            title: SOLVE_STATE_TITLES[this.taskState]
+        };
     }
 
     @action

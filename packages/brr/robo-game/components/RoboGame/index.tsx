@@ -2,6 +2,7 @@ import { mdiFlashTriangle } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useFirstMainDocument } from '@tdev-hooks/useFirstMainDocument';
 import { useScrollTo } from '@tdev-hooks/useScrollTo';
+import { useStore } from '@tdev-hooks/useStore';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
 import React from 'react';
@@ -36,6 +37,13 @@ const RoboGame = observer((props: Props) => {
     );
     const doc = useFirstMainDocument(props.id, meta);
     const [ref, animate] = useScrollTo(doc);
+    const pageStore = useStore('pageStore');
+
+    React.useEffect(() => {
+        if (doc?.root && pageStore.current && !doc.root.isDummy) {
+            pageStore.current.assertDocumentRoot(doc);
+        }
+    }, [doc, pageStore.current]);
 
     React.useEffect(() => {
         return () => doc?.resetRun();
