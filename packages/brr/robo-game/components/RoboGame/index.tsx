@@ -6,6 +6,7 @@ import Loader from '@tdev-components/Loader';
 import { useFirstMainDocument } from '@tdev-hooks/useFirstMainDocument';
 import { useScrollTo } from '@tdev-hooks/useScrollTo';
 import { useStore } from '@tdev-hooks/useStore';
+import DocumentRoot from '@tdev-models/DocumentRoot';
 import { NoneAccess } from '@tdev-models/helpers/accessPolicy';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
@@ -36,6 +37,7 @@ const RoboGame = observer((props: Props) => {
     const isBrowser = useIsBrowser();
     const userStore = useStore('userStore');
     const documentRootStore = useStore('documentRootStore');
+    const documentStore = useStore('documentStore');
     const docRoot = documentRootStore.find<'robo_game'>(props.id);
     const isElevated = !!userStore.current?.hasElevatedAccess;
     const [ref, animate] = useScrollTo(doc);
@@ -50,6 +52,21 @@ const RoboGame = observer((props: Props) => {
     React.useEffect(() => {
         return () => doc?.resetRun();
     }, [doc]);
+
+    // The page index preloads the roots of all pages without the components' props, so they carry
+    // the default meta (an empty level). Can be removed once `useDocumentRoot` handles this upstream.
+    React.useLayoutEffect(() => {
+        if (!docRoot || docRoot.meta !== documentStore.defaultMetaOf('robo_game')) {
+            return;
+        }
+        documentRootStore.addDocumentRoot(
+            new DocumentRoot(
+                { id: docRoot.id, access: docRoot.rootAccess, sharedAccess: docRoot.sharedAccess },
+                meta,
+                documentRootStore
+            )
+        );
+    }, [docRoot, meta]);
 
     if (meta.levelErrors.length > 0) {
         return (
